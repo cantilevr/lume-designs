@@ -14,9 +14,9 @@ review the designs.
 
 ## What a design is
 
-- One small Vite project, built only from shadcn/ui's components and its semantic tokens, with its
-  neutral theme. No raw colours, sizes or one-off styles, and no branding: branding later changes the
-  tokens' values only.
+- One small Vite project, built only from shadcn/ui's components, with `lume-tokens`' values: copied
+  into its stylesheet until `lume-tokens` is built, then imported from it. No raw colours, sizes or
+  one-off styles, and no branding: branding later changes the tokens' values only.
 - Every page in each of its states, in Portuguese and English, at laptop and tablet widths.
 - It guides a page until it's built; the page's doc, in its app's repo, links to it.
 - The app's code is never copied from it: it is built from the page's doc and the app's own components. The design
