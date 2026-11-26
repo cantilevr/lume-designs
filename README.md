@@ -19,7 +19,7 @@ review the designs.
   tokens' values only.
 - Every page in each of its states, in Portuguese and English, at laptop and tablet widths.
 - It guides a page until it's built; the page's doc, in its app's repo, links to it.
-- The app's code is never copied from it: it is built from the page's doc and `lume-ui`. The design
+- The app's code is never copied from it: it is built from the page's doc and the app's own components. The design
   only shows what it should look like.
 - Once the milestone that builds a page lands, the real page is the reference, and its designs are
   deleted. A later change to the page gets a new design, if it needs one.
