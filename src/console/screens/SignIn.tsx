@@ -10,7 +10,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 import type { Lang, Text } from '../text'
 
-export type SignInState = 'ask' | 'unknown' | 'ended' | 'check' | 'check-ready' | 'signing' | 'dead' | 'failed'
+export type SignInState = 'ask' | 'unknown' | 'invalid' | 'request-failed' | 'ended' | 'check' | 'check-ready' | 'signing' | 'dead' | 'failed'
 type P = { t: Text; lang: Lang; state: SignInState }
 
 export function SignIn({ t, lang, state }: P) {
@@ -57,12 +57,14 @@ function StateCard({ t, state }: { t: Text; state: SignInState }) {
   switch (state) {
     case 'ask':
     case 'unknown':
+    case 'invalid':
+    case 'request-failed':
     case 'ended':
       return (
         <Card>
           {h(undefined, t.signInTitle, t.signInHint)}
           <CardContent>
-            <AskForm t={t} email={state === 'unknown' ? 'ana@casaferreira.pt' : undefined} error={state === 'unknown' ? t.unknownEmail : undefined} notice={state === 'ended' ? t.sessionEnded : undefined} />
+            <AskForm t={t} email={state === 'unknown' ? 'ana@casaferreira.pt' : state === 'invalid' ? 'ana@casa' : state === 'request-failed' ? 'ana@casa.pt' : undefined} error={state === 'unknown' ? t.unknownEmail : state === 'invalid' ? t.emailInvalid : undefined} notice={state === 'ended' ? t.sessionEnded : undefined} failure={state === 'request-failed' ? t.linkRequestFailed : undefined} />
           </CardContent>
         </Card>
       )
@@ -118,10 +120,16 @@ function StateCard({ t, state }: { t: Text; state: SignInState }) {
   }
 }
 
-function AskForm({ t, email, error, notice }: { t: Text; email?: string; error?: string; notice?: string }) {
+function AskForm({ t, email, error, notice, failure }: { t: Text; email?: string; error?: string; notice?: string; failure?: string }) {
   return (
     <form onSubmit={(e) => e.preventDefault()}>
       <FieldGroup>
+        {failure && (
+          <Alert variant="destructive">
+            <CircleAlert />
+            <AlertDescription>{failure}</AlertDescription>
+          </Alert>
+        )}
         {notice && (
           <Alert>
             <CircleAlert />

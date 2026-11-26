@@ -8,7 +8,7 @@ import { type Account, me, productName } from '../data'
 import type { Text } from '../text'
 
 // The pages a signed-in person sees outside any account: no sidebar, since no account is in view.
-function Frame({ t, children }: { t: Text; children: React.ReactNode }) {
+export function Frame({ t, children }: { t: Text; children: React.ReactNode }) {
   return (
     <div className="flex h-full flex-col">
       <header className="flex h-14 items-center justify-between border-b px-6">

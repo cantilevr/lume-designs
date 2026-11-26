@@ -18,7 +18,7 @@ import { Reference } from './SignIn'
 
 export type DetailsState =
   | 'idle' | 'changed' | 'errors' | 'saving' | 'saved' | 'stale' | 'failed' | 'leave' | 'read-only'
-  | 'logo-none' | 'logo-uploading' | 'logo-too-large' | 'logo-remove' | 'logo-done' | 'logo-failed' | 'logo-stale'
+  | 'logo-none' | 'logo-uploading' | 'logo-too-large' | 'logo-remove' | 'logo-done' | 'logo-failed' | 'logo-stale' | 'logo-wrong-type' | 'logo-removing' | 'logo-remove-failed'
 
 export function Details({ t, lang, account, state }: { t: Text; lang: Lang; account: Account; state: DetailsState }) {
   const readOnly = state === 'read-only'
@@ -113,7 +113,7 @@ function LogoSection({ t, lang, account, state, readOnly }: { t: Text; lang: Lan
     <FieldSet>
       <FieldLegend>{t.logo}</FieldLegend>
       <div className="flex items-center gap-4">
-        <div className={cn('bg-muted relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border', state === 'logo-too-large' && 'border-destructive')}>
+        <div className={cn('bg-muted relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border', (state === 'logo-too-large' || state === 'logo-wrong-type') && 'border-destructive')}>
           {showLogo ? (
             <img src={logoUrl} alt="" className={cn('size-full object-contain', uploading && 'opacity-40')} />
           ) : (
@@ -144,6 +144,13 @@ function LogoSection({ t, lang, account, state, readOnly }: { t: Text; lang: Lan
             </div>
             {state === 'logo-too-large' ? (
               <FieldError>{t.logoTooLarge(size)}</FieldError>
+            ) : state === 'logo-wrong-type' ? (
+              <FieldError>{t.logoWrongType}</FieldError>
+            ) : state === 'logo-remove-failed' ? (
+              <div className="flex flex-col items-start gap-0.5">
+                <FieldError>{t.logoRemoveFailed}</FieldError>
+                <Reference t={t} id="4bf92f35" align="start" />
+              </div>
             ) : state === 'logo-failed' ? (
               <div className="flex flex-col items-start gap-0.5">
                 <FieldError>{t.logoFailed}</FieldError>
@@ -167,7 +174,7 @@ function LogoSection({ t, lang, account, state, readOnly }: { t: Text; lang: Lan
           </AlertAction>
         </Alert>
       )}
-      <AlertDialog open={state === 'logo-remove'}>
+      <AlertDialog open={state === 'logo-remove' || state === 'logo-removing'}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t.removeLogoTitle}</AlertDialogTitle>
@@ -175,7 +182,10 @@ function LogoSection({ t, lang, account, state, readOnly }: { t: Text; lang: Lan
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t.cancel}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive">{t.remove}</AlertDialogAction>
+            <AlertDialogAction variant="destructive" disabled={state === 'logo-removing'}>
+              {state === 'logo-removing' && <Spinner data-icon="inline-start" />}
+              {t.remove}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

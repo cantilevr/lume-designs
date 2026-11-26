@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { adegaDoPorto, casaFerreira, casaFerreiraEmpty } from '@/console/data'
 import { NoAccess, ProductOff } from '@/console/screens/Blocked'
 import { Details, type DetailsState } from '@/console/screens/Details'
+import { AccountFailed, AccountNoAccess, AccountsSkeleton, DetailsSkeleton, HomeSkeleton, NotFound, Opening, PageBug, PageFailed, Unreachable, WithToast } from '@/console/screens/Failures'
 import { Home } from '@/console/screens/Home'
 import { ChooseAccount, NoAccount } from '@/console/screens/OutsideAccount'
 import { SignIn } from '@/console/screens/SignIn'
@@ -37,13 +38,23 @@ const inAccount = (ctx: Ctx, props: { page: 'home' | 'details' | 'other'; crumbs
 export const states: DesignState[] = [
   {
     id: 'sign-in', group: 'Signing in', label: 'Ask for a link', route: '/sign-in',
-    note: 'Not signed in. The language follows the browser until changed with the switch at the top.',
+    note: 'Not signed in. The language follows the browser until changed with the switch below the card.',
     render: (ctx) => <SignIn t={ctx.t} lang={ctx.lang} state="ask" />,
   },
   {
     id: 'sign-in-unknown', group: 'Signing in', label: 'Unknown email', route: '/sign-in',
     note: 'The API answered identity.email.unknown on the email field. A badly formed address is caught before sending, in the same place.',
     render: (ctx) => <SignIn t={ctx.t} lang={ctx.lang} state="unknown" />,
+  },
+  {
+    id: 'sign-in-invalid', group: "Signing in", label: "A badly formed email", route: "/sign-in",
+    note: "Checked before sending, from the spec’s email rule.",
+    render: (ctx) => <SignIn t={ctx.t} lang={ctx.lang} state="invalid" />,
+  },
+  {
+    id: 'link-request-failed', group: "Signing in", label: "Couldn\u2019t send the link", route: "/sign-in",
+    note: "Asking for a link got no answer, or a 5xx.",
+    render: (ctx) => <SignIn t={ctx.t} lang={ctx.lang} state="request-failed" />,
   },
   {
     id: 'sign-in-ended', group: 'Signing in', label: 'Session ended', route: '/sign-in',
@@ -188,6 +199,21 @@ export const states: DesignState[] = [
     render: (ctx) => inAccount(ctx, { page: 'details', crumbs: [casaFerreira.name, ctx.t.settings, ctx.t.details] }, <Details t={ctx.t} lang={ctx.lang} account={casaFerreira} state={'logo-stale' as DetailsState} />),
   },
   {
+    id: 'logo-wrong-type', group: "Details", label: "Logo: wrong type", route: "/accounts/{accountId}/settings/details",
+    note: "Checked before anything is sent; the old logo stays.",
+    render: (ctx) => inAccount(ctx, { page: 'details', crumbs: [casaFerreira.name, ctx.t.settings, ctx.t.details] }, <Details t={ctx.t} lang={ctx.lang} account={casaFerreira} state={'logo-wrong-type' as DetailsState} />),
+  },
+  {
+    id: 'logo-removing', group: "Details", label: "Logo: removing, waiting", route: "/accounts/{accountId}/settings/details",
+    note: "Remove confirmed: its button shows the spinner until the answer.",
+    render: (ctx) => inAccount(ctx, { page: 'details', crumbs: [casaFerreira.name, ctx.t.settings, ctx.t.details] }, <Details t={ctx.t} lang={ctx.lang} account={casaFerreira} state={'logo-removing' as DetailsState} />),
+  },
+  {
+    id: 'logo-remove-failed', group: "Details", label: "Logo: removing failed", route: "/accounts/{accountId}/settings/details",
+    note: "The logo stays, with the sentence and the reference when there’s one.",
+    render: (ctx) => inAccount(ctx, { page: 'details', crumbs: [casaFerreira.name, ctx.t.settings, ctx.t.details] }, <Details t={ctx.t} lang={ctx.lang} account={casaFerreira} state={'logo-remove-failed' as DetailsState} />),
+  },
+  {
     id: 'account-menu',
     group: 'Shell',
     label: 'Switching accounts',
@@ -242,5 +268,65 @@ export const states: DesignState[] = [
     route: '/accounts/{accountId}/team/...',
     note: 'The same, for someone who isn’t an owner: only that it’s off.',
     render: (ctx) => inAccount(ctx, { page: 'other', crumbs: [casaFerreira.name, 'Team'] }, <ProductOff t={ctx.t} account={casaFerreira} product="Team" owner={false} />),
+  },
+  {
+    id: 'opening', group: "Loading", label: "Console opening", route: "any address",
+    note: "After 300 ms, until you and your account are known.",
+    render: () => <Opening />,
+  },
+  {
+    id: 'skeleton-home', group: "Loading", label: "The home, loading", route: "/accounts/{accountId}",
+    note: "Moving to the home: the shell stays, the page’s skeleton after 300 ms.",
+    render: (ctx) => inAccount(ctx, { page: 'home', crumbs: [casaFerreira.name, ctx.t.home] }, <HomeSkeleton />),
+  },
+  {
+    id: 'skeleton-details', group: "Loading", label: "The details, loading", route: "/accounts/{accountId}/settings/details",
+    note: "The same, for the details page.",
+    render: (ctx) => inAccount(ctx, { page: 'details', crumbs: [casaFerreira.name, ctx.t.settings, ctx.t.details] }, <DetailsSkeleton />),
+  },
+  {
+    id: 'skeleton-accounts', group: "Loading", label: "Your accounts, loading", route: "/accounts",
+    note: "Choosing an account, while the list loads.",
+    render: (ctx) => <AccountsSkeleton t={ctx.t} />,
+  },
+  {
+    id: 'page-not-found', group: "Failures", label: "Page not found", route: "an address that isn\u2019t a page",
+    note: "A page of its own, with no shell.",
+    render: (ctx) => <NotFound t={ctx.t} />,
+  },
+  {
+    id: 'unreachable', group: "Failures", label: "Couldn\u2019t reach lume", route: "any address",
+    note: "You or your accounts couldn’t be read: no answer, or a 5xx.",
+    render: (ctx) => <Unreachable t={ctx.t} />,
+  },
+  {
+    id: 'account-no-access', group: "Failures", label: "No access to this account", route: "/accounts/{accountId}/\u2026",
+    note: "The account itself answered 403 or 404: no shell, since it can’t be drawn.",
+    render: (ctx) => <AccountNoAccess t={ctx.t} />,
+  },
+  {
+    id: 'account-failed', group: "Failures", label: "This account couldn\u2019t load", route: "/accounts/{accountId}/\u2026",
+    note: "The account itself got no answer, or a 5xx.",
+    render: (ctx) => <AccountFailed t={ctx.t} />,
+  },
+  {
+    id: 'page-failed', group: "Failures", label: "This page couldn\u2019t load", route: "a page in an account",
+    note: "The page’s own data failed; the shell stays.",
+    render: (ctx) => inAccount(ctx, { page: 'other', crumbs: [casaFerreira.name, ctx.t.details] }, <PageFailed t={ctx.t} />),
+  },
+  {
+    id: 'page-bug', group: "Failures", label: "Something went wrong", route: "a page in an account",
+    note: "A bug in Console: the page threw. Sent to Sentry.",
+    render: (ctx) => inAccount(ctx, { page: 'other', crumbs: [casaFerreira.name, ctx.t.details] }, <PageBug t={ctx.t} />),
+  },
+  {
+    id: 'toast-access', group: "Failures", label: "Toast: you can no longer do this", route: "a page in an account",
+    note: "A 403 on an action: the account reloads and the route checks again.",
+    render: (ctx) => <WithToast message={ctx.t.accessToast} kind="info">{inAccount(ctx, { page: 'home', crumbs: [casaFerreira.name, ctx.t.home] }, <Home t={ctx.t} account={casaFerreira} canEdit={false} />)}</WithToast>,
+  },
+  {
+    id: 'toast-language', group: "Failures", label: "Toast: couldn\u2019t change the language", route: "any page in an account",
+    note: "Changing your language failed: the pages switch back.",
+    render: (ctx) => <WithToast message={ctx.t.languageToast} kind="error">{inAccount(ctx, { page: 'home', crumbs: [casaFerreira.name, ctx.t.home] }, <Home t={ctx.t} account={casaFerreira} canEdit />)}</WithToast>,
   },
 ]
