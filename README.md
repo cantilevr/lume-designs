@@ -6,7 +6,11 @@ review the designs.
 
 | Folder | Holds |
 |---|---|
-| `console/` | Console's screens, each with its fake data |
+| `src/console/` | Console's screens, their text in both languages, and their fake data |
+| `src/viewer/` | The page that shows each screen in each state, language and size |
+| `src/components/ui/` | shadcn/ui's components, as shadcn adds them |
+
+`pnpm dev` runs it; `pnpm page` builds `dist/page.html`, the page published for review.
 
 ## What a design is
 
