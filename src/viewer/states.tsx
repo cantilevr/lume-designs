@@ -3,6 +3,7 @@ import { adegaDoPorto, casaFerreira, casaFerreiraEmpty } from '@/console/data'
 import { NoAccess, ProductOff } from '@/console/screens/Blocked'
 import { Details, type DetailsState } from '@/console/screens/Details'
 import { AccountFailed, AccountNoAccess, AccountsSkeleton, DetailsSkeleton, HomeSkeleton, NotFound, Opening, PageBug, PageFailed, Unreachable, WithToast } from '@/console/screens/Failures'
+import { EmailPreview } from '@/emails/EmailPreview'
 import { Home } from '@/console/screens/Home'
 import { ChooseAccount, NoAccount } from '@/console/screens/OutsideAccount'
 import { SignIn } from '@/console/screens/SignIn'
@@ -328,5 +329,15 @@ export const states: DesignState[] = [
     id: 'toast-language', group: "Failures", label: "Toast: couldn\u2019t change the language", route: "any page in an account",
     note: "Changing your language failed: the pages switch back.",
     render: (ctx) => <WithToast message={ctx.t.languageToast} kind="error">{inAccount(ctx, { page: 'home', crumbs: [casaFerreira.name, ctx.t.home] }, <Home t={ctx.t} account={casaFerreira} canEdit />)}</WithToast>,
+  },
+  {
+    id: 'email-sign-in', group: 'Emails', label: "Sign-in", route: 'an email',
+    note: "Sent when someone asks for a link. Its link works once, for 15 minutes.",
+    render: (ctx) => <EmailPreview kind="sign-in" lang={ctx.lang} />,
+  },
+  {
+    id: 'email-invite', group: 'Emails', label: "Invite", route: 'an email',
+    note: "Sent when lume invites an owner. Its link works once, for 7 days.",
+    render: (ctx) => <EmailPreview kind="invite" lang={ctx.lang} />,
   },
 ]
