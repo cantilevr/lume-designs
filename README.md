@@ -12,6 +12,11 @@ review the designs.
 
 `pnpm dev` runs it; `pnpm page` builds `dist/page.html`, the page published for review.
 
+## Setup
+
+After cloning, run `git config core.hooksPath .githooks` once, so commitlint checks every commit
+message. The `commit-msg` hook runs it through `npx`, so it needs Node.
+
 ## What a design is
 
 - One small Vite project, built only from shadcn/ui's components, with `lume-tokens`' values: copied
