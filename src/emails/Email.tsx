@@ -2,7 +2,7 @@
 import { Body, Button, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from '@react-email/components'
 import type { Lang } from '@/console/text'
 import { type EmailKind, emailText } from './text'
-import { color, font, radius, size } from './tokens'
+import { color, font, radius, size } from '@cantilevr/lume-tokens'
 
 export const LINK = 'https://app.lume.example/sign-in#token=2b7f0c9e41d84a5f8a1e3c6b9d0f7a24'
 
@@ -20,7 +20,7 @@ export function Email({ kind, lang }: { kind: EmailKind; lang: Lang }) {
           <Section style={{ margin: '0 0 24px' }}>
             <Button
               href={LINK}
-              style={{ backgroundColor: color.primary, color: color.primaryForeground, borderRadius: radius.base, fontSize: '15px', fontWeight: 600, lineHeight: size.control, padding: '0 20px', display: 'inline-block' }}
+              style={{ backgroundColor: color.primary, color: color.primaryForeground, borderRadius: radius.base, fontSize: '15px', fontWeight: 600, lineHeight: size.controlTouch, padding: '0 20px', display: 'inline-block' }}
             >
               {t.button}
             </Button>

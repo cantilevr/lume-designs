@@ -15,12 +15,14 @@ review the designs.
 ## Setup
 
 After cloning, run `git config core.hooksPath .githooks` once, so commitlint checks every commit
-message. The `commit-msg` hook runs it through `npx`, so it needs Node.
+message. The `commit-msg` hook runs it through `npx`, so it needs Node. `pnpm install` takes
+`@cantilevr/lume-tokens` from GitHub Packages, so your `~/.npmrc` needs a token with `read:packages`
+for `npm.pkg.github.com`.
 
 ## What a design is
 
-- One small Vite project, built only from shadcn/ui's components, with `lume-tokens`' values: copied
-  into its stylesheet until `lume-tokens` is built, then imported from it. No raw colours, sizes or
+- One small Vite project, built only from shadcn/ui's components, with `@cantilevr/lume-tokens`' values:
+  the pages import its `tokens.css`, the emails its TypeScript module. No raw colours, sizes or
   one-off styles, and no branding: branding later changes the tokens' values only.
 - Every page in each of its states, in Portuguese and English, at laptop and tablet widths.
 - It guides a page until it's built; the page's doc, in its app's repo, links to it.
