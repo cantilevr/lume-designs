@@ -15,6 +15,13 @@ export const text = {
     productOffBody: (product: string, account: string) => `${product} não está ativo em ${account}.`,
     productOffOwner: 'Contacte o lume para o ativar.',
     toggleSidebar: 'Mostrar ou esconder o menu',
+    sharedLink: 'Link partilhado',
+    editDetails: 'Editar detalhes',
+    whatsapp: 'WhatsApp',
+    products: 'Produtos',
+    notSet: 'Não definido',
+    wines: 'Vinhos',
+    import: 'Importar',
   },
   en: {
     home: 'Home',
@@ -29,6 +36,13 @@ export const text = {
     productOffBody: (product: string, account: string) => `${product} isn't on for ${account}.`,
     productOffOwner: 'Contact lume to turn it on.',
     toggleSidebar: 'Show or hide the menu',
+    sharedLink: 'Shared link',
+    editDetails: 'Edit details',
+    whatsapp: 'WhatsApp',
+    products: 'Products',
+    notSet: 'Not set',
+    wines: 'Wines',
+    import: 'Import',
   },
 } satisfies Record<Lang, Record<string, unknown>>
 
