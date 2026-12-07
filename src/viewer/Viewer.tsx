@@ -28,7 +28,7 @@ function write(key: string, value: string) {
 }
 const idFromHash = () => {
   const id = location.hash.slice(1)
-  return states.some((s) => s.id === id) ? id : states[0].id
+  return states.some((s) => s.id === id) ? id : (states[0]?.id ?? '')
 }
 
 export function Viewer() {
@@ -58,6 +58,7 @@ export function Viewer() {
   }, [device])
 
   const state = states.find((s) => s.id === id) ?? states[0]
+  if (!state) return <p className="text-muted-foreground p-6 text-sm">No designs: each milestone's are deleted once it lands.</p>
   const frame = frames[device]
   const groups = [...new Set(states.map((s) => s.group))]
 
@@ -67,7 +68,7 @@ export function Viewer() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">lume-designs · Console · throwaway</p>
-            <h1 className="text-xl font-semibold tracking-tight">Console: Foundation: Sign-in</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Console</h1>
           </div>
           <div className="flex flex-wrap gap-3">
             <ToggleGroup type="single" variant="outline" value={lang} onValueChange={(v) => v && (setLang(v as Lang), write('lang', v))}>
