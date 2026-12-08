@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Spinner } from '@/components/ui/spinner'
 import { cn } from '@/lib/utils'
 import { crasto, type Offer, type Wine, wines } from '@/console/cellar/data'
-import { cheapest, money, percent, size, text } from '@/console/cellar/format'
+import { money, percent, size, text } from '@/console/cellar/format'
 import { logoUrl } from '@/console/data'
 import type { Lang } from '@/console/text'
 import { type ShopText, shopText } from './text'
@@ -23,7 +24,7 @@ const offerName = (o: Offer, lang: Lang, t: ShopText) =>
 function Frame({ lang, phone, cartCount = 0, children, withSeller = true, whatsapp = true }: P & { cartCount?: number; children: ReactNode; withSeller?: boolean; whatsapp?: boolean }) {
   const t = shopText[lang]
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex min-h-[inherit] flex-col">
       <header className="border-b">
         <div className={cn('mx-auto flex w-full max-w-6xl items-center gap-3', phone ? 'px-4 py-3' : 'px-8 py-4')}>
           {withSeller && (
@@ -64,18 +65,17 @@ function Bottle({ wine, className }: { wine: Wine; className?: string }) {
   )
 }
 
-export type CatalogueState = 'wines' | 'more' | 'none' | 'no-match' | 'no-whatsapp' | 'page-two'
+export type CatalogueState = 'wines' | 'loading-more' | 'load-more-failed' | 'none' | 'no-match' | 'no-whatsapp'
 
 export function Catalogue({ lang, phone, state }: P & { state: CatalogueState }) {
   const t = shopText[lang]
-  const list = state === 'none' || state === 'no-match' ? [] : state === 'page-two' ? published.slice(2) : published
+  const list = state === 'none' || state === 'no-match' ? [] : state === 'loading-more' || state === 'load-more-failed' ? [...published, ...published, ...published].map((w, i) => ({ ...w, id: `${w.id}-${i}` })) : published
   const whatsapp = state !== 'no-whatsapp'
   return (
     <Frame lang={lang} phone={phone} whatsapp={whatsapp} cartCount={state === 'wines' ? 7 : 0}>
       <div className={cn('flex gap-3', phone ? 'flex-col' : 'items-end justify-between')}>
         <div className="flex flex-col gap-1">
           <h1 className={cn('font-semibold tracking-tight', phone ? 'text-2xl' : 'text-3xl')}>{t.wines}</h1>
-          <p className="text-muted-foreground text-sm">{t.vatIncluded}</p>
         </div>
         {whatsapp && <Button variant="outline" className={cn(phone && 'w-full')}><MessageCircle data-icon="inline-start" />{t.contact}</Button>}
       </div>
@@ -93,8 +93,6 @@ export function Catalogue({ lang, phone, state }: P & { state: CatalogueState })
           {state === 'no-match' && <Button variant="ghost" className={cn(phone && 'col-span-2')}>{t.clearFilters}</Button>}
         </form>
       )}
-
-      {state === 'page-two' && <a href="#" className="text-sm underline underline-offset-4">{t.backToStart}</a>}
 
       {state === 'none' ? (
         <Empty className="border">
@@ -115,7 +113,6 @@ export function Catalogue({ lang, phone, state }: P & { state: CatalogueState })
       ) : (
         <ul className={cn('grid', phone ? 'grid-cols-2 gap-3' : 'grid-cols-4 gap-6')}>
           {list.map((w) => {
-            const c = cheapest(w)
             return (
               <li key={w.id} className="flex flex-col overflow-hidden rounded-lg border">
                 <Bottle wine={w} className="aspect-[3/4]" />
@@ -123,18 +120,19 @@ export function Catalogue({ lang, phone, state }: P & { state: CatalogueState })
                   <span className="text-muted-foreground text-xs">{w.producer}</span>
                   <span className="text-sm leading-snug font-medium">{[text(w.name, lang), w.vintage].filter(Boolean).join(' ')}</span>
                   {w.region && <span className="text-muted-foreground text-xs">{w.region}</span>}
-                  {c && (
-                    <span className="mt-auto pt-2 text-sm tabular-nums">
-                      {w.offers.length > 1 ? t.fromPrice(money(c.cents, lang), size(c.volumeMl, lang)) : `${money(c.cents, lang)}, ${size(c.volumeMl, lang)}`}
-                    </span>
-                  )}
                 </div>
               </li>
             )
           })}
         </ul>
       )}
-      {state === 'more' && <Button variant="outline" className="self-center">{t.moreWines}</Button>}
+      {state === 'loading-more' && <Spinner className="size-6 self-center" aria-label={t.loadingMore} />}
+      {state === 'load-more-failed' && (
+        <div className="flex flex-col items-center gap-2 text-sm">
+          <span className="text-muted-foreground">{t.loadMoreFailed}</span>
+          <Button variant="outline" size="sm">{t.tryAgain}</Button>
+        </div>
+      )}
     </Frame>
   )
 }

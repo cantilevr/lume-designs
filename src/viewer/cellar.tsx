@@ -5,9 +5,9 @@ const s = (group: string, id: string, label: string, route: string, note: string
   ({ app: 'cellar', group, id, label, route, note, render })
 
 export const cellarStates: DesignState[] = [
-  s('Catalogue', 'catalogue', 'Wines', '/{address}', 'A seller\'s published wines, with the filters and the cart\'s count.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="wines" />),
-  s('Catalogue', 'catalogue-more', 'More to see', '/{address}', 'More than 24: More wines, a link to the next page.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="more" />),
-  s('Catalogue', 'catalogue-page-two', 'A later page', '/{address}?after=...', 'The next page, with Back to the start.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="page-two" />),
+  s('Catalogue', 'catalogue', 'Wines', '/{address}', 'A seller\'s published wines, no prices, with the filters and the cart\'s count; more load as the buyer scrolls.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="wines" />),
+  s('Catalogue', 'catalogue-loading-more', 'Loading more', '/{address}', 'Scrolled near the end: the next 24 coming, a spinner under the grid.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="loading-more" />),
+  s('Catalogue', 'catalogue-load-more-failed', "Couldn't load more", '/{address}', 'The next wines failed: the line under the grid, with Try again.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="load-more-failed" />),
   s('Catalogue', 'catalogue-none', 'No published wines', '/{address}', 'The seller has published nothing yet.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="none" />),
   s('Catalogue', 'catalogue-no-match', 'No wines match', '/{address}?region=...', 'Filters that match nothing.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="no-match" />),
   s('Catalogue', 'catalogue-no-whatsapp', 'No WhatsApp', '/{address}', 'A seller with no WhatsApp: no contact, no cart.', (c) => <Catalogue lang={c.lang} phone={c.phone} state="no-whatsapp" />),

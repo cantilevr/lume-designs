@@ -7,11 +7,11 @@ import { states } from './states'
 
 type App = 'console' | 'cellar'
 type Device = 'laptop' | 'tablet' | 'phone' | 'desktop'
-const frames: Record<Device, { w: number; h: number; label: string; touch: boolean }> = {
+const frames: Record<Device, { w: number; h: number; label: string; touch: boolean; page?: boolean }> = {
   laptop: { w: 1280, h: 800, label: 'Laptop, 1280 × 800, mouse', touch: false },
   tablet: { w: 1180, h: 820, label: 'Tablet landscape, 1180 × 820, touch', touch: true },
-  phone: { w: 390, h: 844, label: 'Phone, 390 × 844, touch', touch: true },
-  desktop: { w: 1280, h: 800, label: 'Desktop, 1280 × 800, mouse', touch: false },
+  phone: { w: 390, h: 844, label: 'Phone, 390 wide, the whole page, touch', touch: true, page: true },
+  desktop: { w: 1280, h: 800, label: 'Desktop, 1280 wide, the whole page, mouse', touch: false, page: true },
 }
 const apps: Record<App, { name: string; devices: Device[] }> = {
   console: { name: 'Console', devices: ['laptop', 'tablet'] },
@@ -50,6 +50,8 @@ export function Viewer() {
   const device = devices[app]
   const holder = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
+  const inner = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(0)
 
   useEffect(() => {
     const onHash = () => setId(idFromHash())
@@ -69,6 +71,16 @@ export function Viewer() {
     ro.observe(el)
     return () => ro.disconnect()
   }, [device])
+
+  useLayoutEffect(() => {
+    const el = inner.current
+    if (!el) return
+    const measure = () => setHeight(el.offsetHeight)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [device, id, lang])
 
   const state = states.find((s) => s.id === id) ?? states[0]
   if (!state) return <p className="text-muted-foreground p-6 text-sm">No designs: each milestone's are deleted once it lands.</p>
@@ -134,10 +146,11 @@ export function Viewer() {
         </div>
 
         <div ref={holder} className="w-full min-w-0">
-          <div style={{ width: frame.w * scale, height: frame.h * scale }}>
+          <div style={{ width: frame.w * scale, height: (frame.page ? Math.max(height, frame.h) : frame.h) * scale }}>
             <div
+              ref={inner}
               className="design-frame bg-background rounded-lg border shadow-sm"
-              style={{ width: frame.w, height: frame.h, transform: `scale(${scale})`, transformOrigin: 'top left' }}
+              style={{ width: frame.w, height: frame.page ? undefined : frame.h, minHeight: frame.page ? frame.h : undefined, transform: `scale(${scale})`, transformOrigin: 'top left' }}
             >
               {state.render({ t: text[lang], lang, open: device === 'laptop', phone: device === 'phone' })}
             </div>
