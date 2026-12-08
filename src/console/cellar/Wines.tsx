@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import type { Lang } from '../text'
 import { sharedAddress, type Wine, wines } from './data'
 import { cheapest, money, size, text } from './format'
+import { Reference } from './Reference'
 import { type CellarText, cellarText } from './text'
 
 export type WinesState = 'wines' | 'more' | 'loading-more' | 'none' | 'no-match' | 'read-only' | 'load-more-failed' | 'no-whatsapp' | 'no-address'
@@ -76,7 +77,7 @@ export function Wines({ lang, state }: { lang: Lang; state: WinesState }) {
               <CircleAlert />
               <AlertDescription className="flex flex-col items-start gap-1">
                 {t.loadMoreFailed}
-                <span className="text-muted-foreground text-xs">{t.reference}: 7c1e2a90</span>
+                <Reference lang={lang} id="7c1e2a90b3d54f6a8c9e0b1d2f3a4c5e" />
               </AlertDescription>
             </Alert>
           )}

@@ -34,7 +34,6 @@ const pt = {
   open: 'Abrir',
   noWhatsapp: 'Os compradores não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.',
   addWhatsapp: 'Adicionar WhatsApp',
-  reference: 'Referência',
   // The form
   cancel: 'Cancelar',
   save: 'Guardar',
@@ -178,7 +177,6 @@ const en: typeof pt = {
   open: 'Open',
   noWhatsapp: "Buyers can't contact you or send you a cart until you add your WhatsApp.",
   addWhatsapp: 'Add WhatsApp',
-  reference: 'Reference',
   cancel: 'Cancel',
   save: 'Save',
   discard: 'Discard',

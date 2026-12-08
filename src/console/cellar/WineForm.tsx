@@ -17,11 +17,12 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/utils'
 import type { Lang } from '../text'
 import type { Wine } from './data'
+import { Reference } from './Reference'
 import { type CellarText, cellarText } from './text'
 
 export type FormState =
   | 'empty' | 'filled' | 'suggestions' | 'no-suggestions' | 'refused-en' | 'refused-format' | 'too-many-formats'
-  | 'too-many-grapes' | 'saving' | 'saved' | 'failed' | 'leave' | 'stale'
+  | 'too-many-grapes' | 'other-size' | 'saving' | 'saved' | 'failed' | 'leave' | 'stale'
 
 const sizeKey = (o: { volumeMl: number; units: number }) =>
   o.units === 1 ? ({ 375: 's375', 500: 's500', 750: 's750', 1500: 'magnum' } as const)[o.volumeMl as 375] ?? 'other'
@@ -96,6 +97,9 @@ export function WineForm({ lang, state, wine, onPage }: { lang: Lang; state: For
             <FormatRow key={i} t={t} offer={o} error={state === 'refused-format' && i === offers.length - 1 ? t.priceRequired : undefined} readOnly={lockedForSave} />
           ))}
           {many && <p className="text-muted-foreground text-sm">…</p>}
+          {state === 'other-size' && (
+            <FormatRow t={t} offer={{ id: 'y', volumeMl: 3000, units: 1, cents: 21000 }} readOnly={false} />
+          )}
           {state === 'refused-format' && (
             <FormatRow t={t} offer={{ id: 'x', volumeMl: 750, units: 1, cents: 0 }} error={t.priceRequired} readOnly={false} />
           )}
@@ -120,7 +124,7 @@ export function WineForm({ lang, state, wine, onPage }: { lang: Lang; state: For
           <CircleAlert />
           <AlertDescription className="flex flex-col items-start gap-1">
             {t.saveFailed}
-            <span className="text-muted-foreground text-xs">{t.reference}: 4bf92f35</span>
+            <Reference lang={lang} id="4bf92f35e1a04c7b9d2e6f8a0b1c3d5e" />
           </AlertDescription>
         </Alert>
       )}
@@ -192,6 +196,18 @@ function FormatRow({ t, offer, error, readOnly }: { t: CellarText; offer: Wine['
             ))}
           </SelectContent>
         </Select>
+        {key === 'other' && (
+          <div className="grid grid-cols-[1fr_5rem] gap-2">
+            <InputGroup>
+              <InputGroupInput inputMode="numeric" aria-label={t.millilitres} defaultValue={offer.volumeMl} readOnly={readOnly} />
+              <InputGroupAddon align="inline-end"><InputGroupText>ml</InputGroupText></InputGroupAddon>
+            </InputGroup>
+            <InputGroup>
+              <InputGroupAddon><InputGroupText>x</InputGroupText></InputGroupAddon>
+              <InputGroupInput inputMode="numeric" aria-label={t.units} defaultValue={offer.units} readOnly={readOnly} />
+            </InputGroup>
+          </div>
+        )}
       </Field>
       <Field data-invalid={error ? true : undefined}>
         <FieldLabel className="sr-only">{t.priceEuros}</FieldLabel>

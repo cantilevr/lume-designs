@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import type { Lang } from '../text'
 import { crasto, photos, type Wine as WineData, wines } from './data'
 import { mb, money, percent, size, text } from './format'
+import { Reference } from './Reference'
 import { type CellarText, cellarText, list } from './text'
 import { WineThumbnail } from './Wines'
 import { type FormState, WineForm } from './WineForm'
@@ -101,14 +102,18 @@ export function WinePage({ lang, state }: { lang: Lang; state: WineState }) {
       {state === 'publish-failed' && (
         <div className="bg-popover fixed right-6 bottom-6 flex flex-col gap-0.5 rounded-lg border p-4 text-sm shadow-lg">
           <span className="font-medium">{t.publishFailed}</span>
-          <span className="text-muted-foreground text-xs">{t.reference}: 9a01bc33</span>
+          <Reference lang={lang} id="9a01bc33c5e74a8b9d0f1e2a3b4c5d6f" />
         </div>
       )}
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <PhotoField t={t} lang={lang} wine={wine} state={state} readOnly={readOnly} />
-        <SheetField t={t} lang={lang} wine={wine} state={state} readOnly={readOnly} />
-      </div>
+      {readOnly ? (
+        <SheetField t={t} lang={lang} wine={wine} state={state} readOnly />
+      ) : (
+        <div className="grid gap-8 md:grid-cols-2">
+          <PhotoField t={t} lang={lang} wine={wine} state={state} />
+          <SheetField t={t} lang={lang} wine={wine} state={state} readOnly={false} />
+        </div>
+      )}
 
       <FieldSeparator />
 
@@ -165,7 +170,7 @@ export function WinePage({ lang, state }: { lang: Lang; state: WineState }) {
   )
 }
 
-function PhotoField({ t, lang, wine, state, readOnly }: { t: CellarText; lang: Lang; wine: WineData; state: WineState; readOnly: boolean }) {
+function PhotoField({ t, lang, wine, state }: { t: CellarText; lang: Lang; wine: WineData; state: WineState }) {
   const bad = state === 'photo-wrong-type' || state === 'photo-too-large'
   const uploading = state === 'photo-uploading'
   const src = uploading ? photos.white : wine.photo
@@ -177,8 +182,7 @@ function PhotoField({ t, lang, wine, state, readOnly }: { t: CellarText; lang: L
           {src ? <img src={src} alt="" className={cn('size-full object-contain', uploading && 'opacity-40')} /> : <WineIcon className="text-muted-foreground size-8" />}
           {uploading && <Spinner className="absolute size-6" />}
         </div>
-        {!readOnly && (
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
             {src ? (
               <>
                 <Button variant="outline" size="sm" disabled={uploading}><Pencil data-icon="inline-start" />{t.change}</Button>
@@ -187,8 +191,7 @@ function PhotoField({ t, lang, wine, state, readOnly }: { t: CellarText; lang: L
             ) : (
               <Button variant="outline" size="sm"><ImageUp data-icon="inline-start" />{t.uploadPhoto}</Button>
             )}
-          </div>
-        )}
+        </div>
       </div>
       {state === 'photo-wrong-type' ? <FieldError>{t.photoWrongType}</FieldError>
         : state === 'photo-too-large' ? <FieldError>{t.photoTooLarge(mb(7_340_032, lang))}</FieldError>
@@ -227,7 +230,7 @@ function SheetField({ t, lang, wine, state, readOnly }: { t: CellarText; lang: L
       )}
       {state === 'sheet-too-large' ? <FieldError>{t.sheetTooLarge(mb(12_800_000, lang))}</FieldError>
         : state === 'sheet-failed' ? <FieldError>{lang === 'pt' ? 'Não foi possível carregar a ficha técnica. Tente de novo.' : "Couldn't upload the technical sheet. Try again."}</FieldError>
-          : <FieldDescription>{t.sheetHint}</FieldDescription>}
+          : !readOnly && <FieldDescription>{t.sheetHint}</FieldDescription>}
     </FieldSet>
   )
 }

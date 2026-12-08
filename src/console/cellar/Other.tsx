@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 import type { Lang, Text } from '../text'
 import { drafts, sharedAddress } from './data'
 import { mb } from './format'
+import { Reference } from './Reference'
 import { cellarText } from './text'
 import { SharedLinkLine, WineTable } from './Wines'
 
@@ -157,7 +158,7 @@ export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }
           <CircleAlert />
           <AlertDescription className="flex flex-col items-start gap-1">
             {t.startFailed}
-            <span className="text-muted-foreground text-xs">{t.reference}: 1d7f3e02</span>
+            <Reference lang={lang} id="1d7f3e02a9b84c6d8e0f2a4b6c8d0e1f" />
           </AlertDescription>
         </Alert>
       )}
