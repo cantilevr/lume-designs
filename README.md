@@ -20,11 +20,13 @@ message. The `commit-msg` hook runs it through `npx`, so it needs Node. `pnpm in
 `@cantilevr/lume-tokens` from GitHub Packages, so your `~/.npmrc` needs a token with `read:packages`
 for `npm.pkg.github.com`.
 
-Renovate reads it from GitHub Packages with `PACKAGES_READ_TOKEN`, an org secret in Mend's developer
-portal holding a `read:packages` token, named in `renovate.json`'s `hostRules`. A new version of any
-`@cantilevr` package gets a pull request of its own as soon as it's published, outside the weekly group
-of minor and patch updates; `pnpm-workspace.yaml` exempts them from pnpm's release-age wait, so that
-pull request can install it.
+## Renovate
+
+Renovate reads our `@cantilevr` packages from GitHub Packages with `PACKAGES_READ_TOKEN`, an org secret
+in Mend's developer portal holding a `read:packages` token, named in `renovate.json`'s `hostRules`. A
+new version of one of them gets a pull request of its own as soon as Renovate sees it, outside the
+weekly group of minor and patch updates; `pnpm-workspace.yaml` exempts them from pnpm's release-age
+wait, so that pull request can install it.
 
 ## What a design is
 
