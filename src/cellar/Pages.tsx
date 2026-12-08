@@ -164,7 +164,7 @@ export function WinePage({ lang, phone, state }: P & { state: WineState }) {
   return (
     <Frame lang={lang} phone={phone} whatsapp={whatsapp} cartCount={state === 'added' ? 6 : state === 'full' ? 30 : 0}>
       <a href="#" className="text-muted-foreground flex items-center gap-1 text-sm"><ArrowLeft className="size-4" />{t.backToCatalogue}</a>
-      <div className={cn('grid', phone ? 'gap-5' : 'grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10')}>
+      <div className={cn('grid', phone ? 'grid-cols-[minmax(0,1fr)] gap-5' : 'grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10')}>
         <Bottle wine={w} className={cn('rounded-lg', phone ? 'aspect-square' : 'aspect-[3/4]')} />
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
@@ -195,14 +195,14 @@ export function WinePage({ lang, phone, state }: P & { state: WineState }) {
                     <span className="text-sm font-medium tabular-nums">{money(o.cents, lang)}</span>
                   </div>
                   {whatsapp && (
-                    <form className="flex items-center gap-2" onSubmit={(e) => e.preventDefault()}>
+                    <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => e.preventDefault()}>
                       <div className="flex items-center rounded-md border">
                         <Button type="button" variant="ghost" size="icon-sm" aria-label="-"><Minus /></Button>
                         <span className="w-8 text-center text-sm tabular-nums" aria-label={t.quantity}>{state === 'added' && i === 0 ? 6 : 1}</span>
                         <Button type="button" variant="ghost" size="icon-sm" aria-label="+"><Plus /></Button>
                       </div>
                       <Button size="sm" className={cn(phone && 'flex-1')} disabled={state === 'full'}>{t.add}</Button>
-                      {state === 'added' && i === 0 && <span role="status" className="text-muted-foreground text-sm">{t.added}</span>}
+                      {state === 'added' && i === 0 && <span role="status" className={cn('text-muted-foreground text-sm', phone && 'basis-full')}>{t.added}</span>}
                     </form>
                   )}
                 </li>
@@ -241,7 +241,7 @@ export function Cart({ lang, phone, state }: P & { state: CartState }) {
           <EmptyContent><Button>{t.seeWines}</Button></EmptyContent>
         </Empty>
       ) : (
-        <div className={cn('grid', phone ? 'gap-5' : 'grid-cols-[minmax(0,1fr)_20rem] items-start gap-10')}>
+        <div className={cn('grid', phone ? 'grid-cols-[minmax(0,1fr)] gap-5' : 'grid-cols-[minmax(0,1fr)_20rem] items-start gap-10')}>
           <div className="flex flex-col gap-3">
             {state === 'dropped' && (
               <Alert>
