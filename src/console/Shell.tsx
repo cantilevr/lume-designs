@@ -1,5 +1,5 @@
 // Built from shadcn's sidebar-07 block: its page, team switcher, nav-main and nav-user, with Console's content.
-import { Check, ChevronRight, ChevronsUpDown, Home, Languages, List, LogOut, Settings } from 'lucide-react'
+import { Check, ChevronRight, ChevronsUpDown, Home, Languages, List, LogOut, Settings, Wine } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -20,19 +20,23 @@ import { AccountLogo } from './AccountLogo'
 import { type Account, me, productName } from './data'
 import type { Lang, Text } from './text'
 
+export type ShellPage = 'home' | 'details' | 'shared-link' | 'languages' | 'wines' | 'import' | 'other'
+
 export type ShellProps = {
   t: Text
   lang: Lang
   account: Account
   otherAccounts: Account[]
-  page: 'home' | 'details' | 'other'
+  page: ShellPage
+  importOn?: boolean
   crumbs: string[]
   open: boolean
   menu?: 'account' | 'person'
   children: ReactNode
 }
 
-export function Shell({ t, lang, account, otherAccounts, page, crumbs, open, menu, children }: ShellProps) {
+export function Shell({ t, lang, account, otherAccounts, page, crumbs, open, menu, importOn = true, children }: ShellProps) {
+  const cellar = account.products.includes('cellar')
   return (
     <SidebarProvider defaultOpen={open} key={String(open)}>
       <Sidebar collapsible="icon">
@@ -48,7 +52,36 @@ export function Shell({ t, lang, account, otherAccounts, page, crumbs, open, men
                   <span>{t.home}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {/* Products: one entry per module the account has on and you may use, from Cellar's release on. */}
+              {/* Products: one entry per module the account has on and you may use. */}
+              {cellar && (
+                <Collapsible asChild defaultOpen className="group/collapsible">
+                  <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                      <SidebarMenuButton tooltip="Cellar">
+                        <Wine />
+                        <span>Cellar</span>
+                        <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                      </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        <SidebarMenuSubItem>
+                          <SidebarMenuSubButton asChild isActive={page === 'wines'}>
+                            <a href="#wines"><span>{t.wines}</span></a>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        {importOn && (
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton asChild isActive={page === 'import'}>
+                              <a href="#new-import"><span>{t.import}</span></a>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        )}
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  </SidebarMenuItem>
+                </Collapsible>
+              )}
               <Collapsible asChild defaultOpen className="group/collapsible">
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
@@ -63,6 +96,16 @@ export function Shell({ t, lang, account, otherAccounts, page, crumbs, open, men
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild isActive={page === 'details'}>
                           <a href="#home"><span>{t.details}</span></a>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={page === 'shared-link'}>
+                          <a href="#shared-link"><span>{t.sharedLink}</span></a>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={page === 'languages'}>
+                          <a href="#languages"><span>{t.languages}</span></a>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     </SidebarMenuSub>

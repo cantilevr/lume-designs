@@ -3,10 +3,13 @@ import { adegaDoPorto, casaFerreira, casaFerreiraEmpty } from '@/console/data'
 import { ProductOff } from '@/console/screens/Blocked'
 import { Shell } from '@/console/Shell'
 import type { Lang, Text } from '@/console/text'
+import { cellarStates } from './cellar'
+import { consoleCellarStates } from './console-cellar'
 
-export type Ctx = { t: Text; lang: Lang; open: boolean }
+export type Ctx = { t: Text; lang: Lang; open: boolean; phone: boolean }
 
 export type DesignState = {
+  app: 'console' | 'cellar'
   id: string
   group: string
   label: string
@@ -31,7 +34,9 @@ const inAccount = (ctx: Ctx, props: { page: 'home' | 'details' | 'other'; crumbs
 )
 
 export const states: DesignState[] = [
+  ...consoleCellarStates,
   {
+    app: 'console',
     id: 'product-off-owner',
     group: 'Blocked',
     label: 'Product off, as an owner',
@@ -40,6 +45,7 @@ export const states: DesignState[] = [
     render: (ctx) => inAccount(ctx, { page: 'other', crumbs: [casaFerreira.name, 'Team'] }, <ProductOff t={ctx.t} account={casaFerreira} product="Team" owner />),
   },
   {
+    app: 'console',
     id: 'product-off',
     group: 'Blocked',
     label: 'Product off, as anyone else',
@@ -47,4 +53,5 @@ export const states: DesignState[] = [
     note: 'The same, for someone who isn’t an owner: only that it’s off.',
     render: (ctx) => inAccount(ctx, { page: 'other', crumbs: [casaFerreira.name, 'Team'] }, <ProductOff t={ctx.t} account={casaFerreira} product="Team" owner={false} />),
   },
+  ...cellarStates,
 ]
