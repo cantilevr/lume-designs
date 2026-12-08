@@ -226,7 +226,7 @@ function SheetField({ t, lang, wine, state, readOnly }: { t: CellarText; lang: L
           <div className="flex min-w-0 flex-1 flex-col">
             <a href="#wine" className="truncate text-sm font-medium underline-offset-4 hover:underline">{t.sheet}</a>
             <span className="text-muted-foreground text-xs">
-              {uploading ? t.uploading : `PDF, ${mb(sheet.bytes, lang)} MB`}
+              {uploading ? t.uploading : 'PDF'}
             </span>
           </div>
           {uploading ? <Spinner /> : allowed && (
