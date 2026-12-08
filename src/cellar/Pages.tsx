@@ -21,7 +21,7 @@ const published = wines.filter((w) => w.status === 'PUBLISHED')
 const offerName = (o: Offer, lang: Lang, t: ShopText) =>
   [o.label?.[lang] ?? o.label?.pt, o.units > 1 ? t.caseOf(o.units, size(o.volumeMl, lang)) : size(o.volumeMl, lang)].filter(Boolean).join(', ')
 
-function Frame({ lang, phone, cartCount = 0, children, withSeller = true, whatsapp = true }: P & { cartCount?: number; children: ReactNode; withSeller?: boolean; whatsapp?: boolean }) {
+function Frame({ lang, phone, cartCount = 0, children, withSeller = true, whatsapp = true, single = false }: P & { cartCount?: number; children: ReactNode; withSeller?: boolean; whatsapp?: boolean; single?: boolean }) {
   const t = shopText[lang]
   return (
     <div className="flex min-h-[inherit] flex-col">
@@ -34,10 +34,10 @@ function Frame({ lang, phone, cartCount = 0, children, withSeller = true, whatsa
             </>
           )}
           {!withSeller && <span className="flex-1" />}
-          <nav className="flex items-center gap-1 text-sm">
+          {withSeller && !single && <nav className="flex items-center gap-1 text-sm">
             <a href="#" aria-current={lang === 'pt' ? 'true' : undefined} className={cn('rounded px-1.5 py-1', lang === 'pt' ? 'font-semibold' : 'text-muted-foreground')}>PT</a>
             <a href="#" aria-current={lang === 'en' ? 'true' : undefined} className={cn('rounded px-1.5 py-1', lang === 'en' ? 'font-semibold' : 'text-muted-foreground')}>EN</a>
-          </nav>
+          </nav>}
           {withSeller && whatsapp && (
             <Button variant="outline" size={phone ? 'icon' : 'default'} className="relative" aria-label={t.cart}>
               <ShoppingCart data-icon={phone ? undefined : 'inline-start'} />
@@ -67,12 +67,12 @@ function Bottle({ wine, className }: { wine: Wine; className?: string }) {
 
 export type CatalogueState = 'wines' | 'loading-more' | 'load-more-failed' | 'none' | 'no-match' | 'no-whatsapp'
 
-export function Catalogue({ lang, phone, state }: P & { state: CatalogueState }) {
+export function Catalogue({ lang, phone, state, single }: P & { state: CatalogueState; single?: boolean }) {
   const t = shopText[lang]
   const list = state === 'none' || state === 'no-match' ? [] : state === 'loading-more' || state === 'load-more-failed' ? [...published, ...published, ...published].map((w, i) => ({ ...w, id: `${w.id}-${i}` })) : published
   const whatsapp = state !== 'no-whatsapp'
   return (
-    <Frame lang={lang} phone={phone} whatsapp={whatsapp} cartCount={state === 'wines' ? 7 : 0}>
+    <Frame lang={lang} phone={phone} whatsapp={whatsapp} single={single} cartCount={state === 'wines' ? 7 : 0}>
       <div className={cn('flex gap-3', phone ? 'flex-col' : 'items-end justify-between')}>
         <div className="flex flex-col gap-1">
           <h1 className={cn('font-semibold tracking-tight', phone ? 'text-2xl' : 'text-3xl')}>{t.wines}</h1>
@@ -139,7 +139,7 @@ export function Catalogue({ lang, phone, state }: P & { state: CatalogueState })
 
 export type WineState = 'wine' | 'bare' | 'added' | 'full' | 'gone' | 'no-whatsapp'
 
-export function WinePage({ lang, phone, state }: P & { state: WineState }) {
+export function WinePage({ lang, phone, state, single }: P & { state: WineState; single?: boolean }) {
   const t = shopText[lang]
   const whatsapp = state !== 'no-whatsapp'
   if (state === 'gone')
@@ -162,7 +162,7 @@ export function WinePage({ lang, phone, state }: P & { state: WineState }) {
     [t.alcohol, w.alcohol ? percent(w.alcohol, lang) : null],
   ]
   return (
-    <Frame lang={lang} phone={phone} whatsapp={whatsapp} cartCount={state === 'added' ? 6 : state === 'full' ? 30 : 0}>
+    <Frame lang={lang} phone={phone} whatsapp={whatsapp} single={single} cartCount={state === 'added' ? 6 : state === 'full' ? 30 : 0}>
       <a href="#" className="text-muted-foreground flex items-center gap-1 text-sm"><ArrowLeft className="size-4" />{t.backToCatalogue}</a>
       <div className={cn('grid', phone ? 'grid-cols-[minmax(0,1fr)] gap-5' : 'grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10')}>
         <Bottle wine={w} className={cn('rounded-lg', phone ? 'aspect-square' : 'aspect-[3/4]')} />
@@ -220,7 +220,7 @@ export function WinePage({ lang, phone, state }: P & { state: WineState }) {
 
 export type CartState = 'lines' | 'empty' | 'dropped'
 
-export function Cart({ lang, phone, state }: P & { state: CartState }) {
+export function Cart({ lang, phone, state, single }: P & { state: CartState; single?: boolean }) {
   const t = shopText[lang]
   const lines = state === 'empty' ? [] : [
     { wine: crasto, offer: crasto.offers[0], qty: 6 },
@@ -229,7 +229,7 @@ export function Cart({ lang, phone, state }: P & { state: CartState }) {
   ]
   const total = lines.reduce((s, l) => s + l.qty * l.offer.cents, 0)
   return (
-    <Frame lang={lang} phone={phone} cartCount={lines.reduce((s, l) => s + l.qty, 0)}>
+    <Frame lang={lang} phone={phone} single={single} cartCount={lines.reduce((s, l) => s + l.qty, 0)}>
       <h1 className={cn('font-semibold tracking-tight', phone ? 'text-2xl' : 'text-3xl')}>{t.cartTitle}</h1>
       {state === 'empty' ? (
         <Empty className="border">

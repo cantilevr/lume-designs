@@ -28,7 +28,7 @@ const sizeKey = (o: { volumeMl: number; units: number }) =>
   o.units === 1 ? ({ 375: 's375', 500: 's500', 750: 's750', 1500: 'magnum' } as const)[o.volumeMl as 375] ?? 'other'
     : o.volumeMl === 750 && o.units === 6 ? 'case6' : o.volumeMl === 750 && o.units === 12 ? 'case12' : 'other'
 
-export function WineForm({ lang, state, wine, onPage }: { lang: Lang; state: FormState; wine: Wine | null; onPage?: boolean }) {
+export function WineForm({ lang, state, wine, onPage, single }: { lang: Lang; state: FormState; wine: Wine | null; onPage?: boolean; single?: boolean }) {
   const t = cellarText[lang]
   const filled = onPage || state !== 'empty' ? wine : null
   const changed = !['empty', 'saved'].includes(state) || !onPage
@@ -59,7 +59,7 @@ export function WineForm({ lang, state, wine, onPage }: { lang: Lang; state: For
               )}
             </div>
           </Field>
-          <TranslatedField id="name" label={t.name} value={filled?.name ?? null} error={state === 'refused-en' ? t.tooLong(120) : undefined} showing={state === 'refused-en' ? 'en' : 'pt'} readOnly={lockedForSave} />
+          <TranslatedField single={single} id="name" label={t.name} value={filled?.name ?? null} error={state === 'refused-en' ? t.tooLong(120) : undefined} showing={state === 'refused-en' ? 'en' : 'pt'} readOnly={lockedForSave} />
           <Field>
             <FieldLabel htmlFor="region">{t.region}</FieldLabel>
             <Input id="region" defaultValue={filled?.region ?? ''} readOnly={lockedForSave} />
@@ -87,7 +87,7 @@ export function WineForm({ lang, state, wine, onPage }: { lang: Lang; state: For
             </InputGroup>
           </Field>
         </div>
-        <TranslatedField id="notes" label={t.notes} value={filled?.notes ?? null} multiline showing="pt" readOnly={lockedForSave} />
+        <TranslatedField single={single} id="notes" label={t.notes} value={filled?.notes ?? null} multiline showing="pt" readOnly={lockedForSave} />
       </FieldGroup>
 
       <FieldSet>
@@ -154,8 +154,8 @@ export function WineForm({ lang, state, wine, onPage }: { lang: Lang; state: For
   )
 }
 
-function TranslatedField({ id, label, value, error, showing, multiline, readOnly }: {
-  id: string; label: string; value: { pt?: string; en?: string } | null
+function TranslatedField({ id, label, value, error, showing, multiline, readOnly, single }: {
+  single?: boolean; id: string; label: string; value: { pt?: string; en?: string } | null
   error?: string; showing: 'pt' | 'en'; multiline?: boolean; readOnly: boolean
 }) {
   const v = value?.[showing] ?? ''
@@ -164,12 +164,12 @@ function TranslatedField({ id, label, value, error, showing, multiline, readOnly
     <Field data-invalid={error ? true : undefined}>
       <div className="flex items-center justify-between">
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        <ToggleGroup type="single" size="sm" variant="outline" value={showing}>
+        {!single && <ToggleGroup type="single" size="sm" variant="outline" value={showing}>
           <ToggleGroupItem value="pt" className="px-2 text-xs">PT{value?.pt && <span className="bg-primary ml-1 size-1.5 rounded-full" />}</ToggleGroupItem>
           <ToggleGroupItem value="en" className={cn('px-2 text-xs', error && 'text-destructive')}>
             EN{(value?.en || error) && <span className={cn('ml-1 size-1.5 rounded-full', error ? 'bg-destructive' : 'bg-primary')} />}
           </ToggleGroupItem>
-        </ToggleGroup>
+        </ToggleGroup>}
       </div>
       {multiline ? (
         <Textarea id={id} rows={4} defaultValue={shown} readOnly={readOnly} />

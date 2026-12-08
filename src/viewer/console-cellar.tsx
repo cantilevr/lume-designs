@@ -2,6 +2,7 @@ import { casaFerreira } from '@/console/data'
 import { HomeWithCellar, ImportPage, NewImport, SharedLink } from '@/console/cellar/Other'
 import { AddWine, WinePage } from '@/console/cellar/Wine'
 import { Wines } from '@/console/cellar/Wines'
+import { Languages } from '@/console/Languages'
 import { Shell, type ShellPage } from '@/console/Shell'
 import type { Ctx, DesignState } from './states'
 
@@ -14,6 +15,8 @@ const s = (group: string, id: string, label: string, route: string, note: string
   ({ app: 'console', group, id, label, route, note, render })
 
 const W = '/accounts/{accountId}/cellar/wines'
+const L = '/accounts/{accountId}/settings/languages'
+const langs = (ctx: Ctx, state: Parameters<typeof Languages>[0]['state']) => inCellar(ctx, 'languages', [ctx.t.settings, ctx.t.languages], <Languages lang={ctx.lang} state={state} />)
 const wines = (ctx: Ctx, state: Parameters<typeof Wines>[0]['state']) => inCellar(ctx, 'wines', ['Cellar', ctx.t.wines], <Wines lang={ctx.lang} state={state} />)
 const add = (ctx: Ctx, state: Parameters<typeof AddWine>[0]['state']) => inCellar(ctx, 'wines', ['Cellar', ctx.t.wines, ctx.lang === 'pt' ? 'Adicionar vinho' : 'Add a wine'], <AddWine lang={ctx.lang} state={state} />)
 const wine = (ctx: Ctx, state: Parameters<typeof WinePage>[0]['state']) => inCellar(ctx, 'wines', ['Cellar', ctx.t.wines, 'Quinta do Crasto'], <WinePage lang={ctx.lang} state={state} />)
@@ -40,6 +43,7 @@ export const consoleCellarStates: DesignState[] = [
 
   s('Add a wine', 'add-wine', 'Empty', `${W}/new`, 'A new wine: everything empty, one 750 ml format without a price.', (c) => add(c, 'empty')),
   s('Add a wine', 'add-wine-filled', 'Changed', `${W}/new`, 'Filled in, before Save.', (c) => add(c, 'filled')),
+  s('Add a wine', 'add-wine-one-language', 'One language', `${W}/new`, 'An account with one language: name and notes are plain fields, no PT and EN switch.', (c) => inCellar(c, 'wines', ['Cellar', c.t.wines, c.lang === 'pt' ? 'Adicionar vinho' : 'Add a wine'], <AddWine lang={c.lang} state="filled" single />)),
   s('Add a wine', 'add-wine-suggestions', 'Suggestions', `${W}/new`, 'Typing a producer: what the seller typed before.', (c) => add(c, 'suggestions')),
   s('Add a wine', 'add-wine-no-suggestions', 'No suggestions', `${W}/new`, 'Nothing typed before matches.', (c) => add(c, 'no-suggestions')),
   s('Add a wine', 'add-wine-refused-en', 'A refusal in English', `${W}/new`, "The English name too long: shown in English, the EN switch marked.", (c) => add(c, 'refused-en')),
@@ -54,6 +58,7 @@ export const consoleCellarStates: DesignState[] = [
   s('A wine', 'wine-draft-missing', 'A draft, missing something', `${W}/{wineId}`, 'What keeps it from being published; Publish disabled.', (c) => wine(c, 'draft-missing')),
   s('A wine', 'wine-draft-complete', 'A draft, complete', `${W}/{wineId}`, 'Publish on.', (c) => wine(c, 'draft-complete')),
   s('A wine', 'wine', 'Published', `${W}/{wineId}`, 'A published wine: Unpublish, its photo and sheet, the form.', (c) => wine(c, 'published')),
+  s('A wine', 'wine-one-language', 'One language', `${W}/{wineId}`, 'An account with one language: no PT and EN switch.', (c) => inCellar(c, 'wines', ['Cellar', c.t.wines, 'Quinta do Crasto'], <WinePage lang={c.lang} state="published" single />)),
   s('A wine', 'wine-publishing', 'Unpublishing', `${W}/{wineId}`, "The button's spinner, after the delay.", (c) => wine(c, 'publishing')),
   s('A wine', 'wine-publish-failed', "Couldn't publish", `${W}/{wineId}`, 'The toast, with the reference and its copy button.', (c) => wine(c, 'publish-failed')),
   s('A wine', 'wine-save-before-publish', 'Publishing with changes', `${W}/{wineId}`, 'Unsaved changes: save them first?', (c) => wine(c, 'save-before-publish')),
@@ -85,6 +90,15 @@ export const consoleCellarStates: DesignState[] = [
   s('Shared link', 'shared-link-read-only', 'Without account:address:claim', '/accounts/{accountId}/settings/shared-link', 'Values only.', (c) => link(c, 'read-only')),
   s('Shared link', 'shared-link-no-whatsapp', 'No WhatsApp', '/accounts/{accountId}/settings/shared-link', "The Cellar line's warning.", (c) => link(c, 'no-whatsapp')),
   s('Shared link', 'shared-link-cellar-off', 'Cellar off', '/accounts/{accountId}/settings/shared-link', 'No Cellar line.', (c) => link(c, 'cellar-off')),
+
+  s('Languages', 'languages', 'One language', L, 'Portuguese alone, as every account starts: its box ticked and disabled.', (c) => langs(c, 'one')),
+  s('Languages', 'languages-two', 'Two languages', L, 'Both ticked, and the main language.', (c) => langs(c, 'two')),
+  s('Languages', 'languages-removing', 'Removing a language', L, 'English unticked, on Save: its texts are kept, hidden.', (c) => langs(c, 'removing')),
+  s('Languages', 'languages-saving', 'Saving', L, "Save's spinner.", (c) => langs(c, 'saving')),
+  s('Languages', 'languages-saved', 'Saved', L, 'Saved beside Save.', (c) => langs(c, 'saved')),
+  s('Languages', 'languages-failed', "Couldn't save", L, 'A 5xx: the alert, with the reference and its copy button.', (c) => langs(c, 'failed')),
+  s('Languages', 'languages-stale', 'Stale', L, 'Changed by someone else since it opened.', (c) => langs(c, 'stale')),
+  s('Languages', 'languages-read-only', 'Without account:languages:change', L, 'The languages as a value.', (c) => langs(c, 'read-only-two')),
 
   s('Import', 'new-import', 'Nothing yet', '/accounts/{accountId}/cellar/imports/new', 'The drop zone.', (c) => newImport(c, 'nothing')),
   s('Import', 'new-import-dragging', 'Dragging over', '/accounts/{accountId}/cellar/imports/new', 'The drop zone highlighted.', (c) => newImport(c, 'dragging')),

@@ -20,12 +20,12 @@ import { type CellarText, cellarText, list } from './text'
 import { WineThumbnail } from './Wines'
 import { type FormState, WineForm } from './WineForm'
 
-export function AddWine({ lang, state }: { lang: Lang; state: FormState }) {
+export function AddWine({ lang, state, single }: { lang: Lang; state: FormState; single?: boolean }) {
   const t = cellarText[lang]
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 py-4">
       <h1 className="text-2xl font-semibold tracking-tight">{t.addWine}</h1>
-      <WineForm lang={lang} state={state} wine={crasto} />
+      <WineForm lang={lang} state={state} wine={crasto} single={single} />
     </div>
   )
 }
@@ -36,7 +36,7 @@ export type WineState =
   | 'photo-none' | 'photo-uploading' | 'photo-wrong-type' | 'photo-too-large' | 'photo-failed' | 'photo-remove' | 'photo-done'
   | 'sheet-none' | 'sheet-uploading' | 'sheet-too-large' | 'sheet-failed' | 'sheet-remove'
 
-export function WinePage({ lang, state }: { lang: Lang; state: WineState }) {
+export function WinePage({ lang, state, single }: { lang: Lang; state: WineState; single?: boolean }) {
   const t = cellarText[lang]
   if (state === 'gone')
     return (
@@ -124,6 +124,7 @@ export function WinePage({ lang, state }: { lang: Lang; state: WineState }) {
           lang={lang}
           wine={wine}
           onPage
+          single={single}
           state={state === 'stale' ? 'stale' : state === 'save-before-publish' || state === 'incomplete' ? 'filled' : state === 'photo-done' ? 'saved' : 'empty'}
         />
       )}
