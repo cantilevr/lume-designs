@@ -99,14 +99,14 @@ export function SharedLink({ lang, state }: { lang: Lang; state: SharedLinkState
   )
 }
 
-type FileRowState = 'uploading' | 'uploaded' | 'wrong-type' | 'too-large' | 'failed'
+type FileRowState = 'uploading' | 'uploaded' | 'wrong-type' | 'too-large' | 'failed' | 'not-uploaded'
 const files: { name: string; bytes: number; kind: 'sheet' | 'pdf' | 'photo' }[] = [
   { name: 'tabela-precos-2026.xlsx', bytes: 84_000, kind: 'sheet' },
   { name: 'catalogo-outono.pdf', bytes: 3_400_000, kind: 'pdf' },
   { name: 'rotulo-crasto.jpg', bytes: 2_200_000, kind: 'photo' },
 ]
 
-export type NewImportState = 'nothing' | 'dragging' | 'uploading' | 'uploaded' | 'refused' | 'failed-upload' | 'ten' | 'starting' | 'start-failed'
+export type NewImportState = 'nothing' | 'dragging' | 'uploading' | 'uploaded' | 'refused' | 'failed-upload' | 'ten' | 'starting' | 'start-failed' | 'refused-on-start' | 'running'
 
 export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }) {
   const t = cellarText[lang]
@@ -114,6 +114,7 @@ export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }
     state === 'uploading' ? ['uploaded', 'uploading', 'uploading']
       : state === 'refused' ? ['uploaded', 'too-large', 'wrong-type']
         : state === 'failed-upload' ? ['uploaded', 'failed', 'uploaded']
+          : state === 'refused-on-start' ? ['uploaded', 'not-uploaded', 'uploaded']
           : ['uploaded', 'uploaded', 'uploaded']
   const list = state === 'nothing' || state === 'dragging' ? [] : state === 'ten' ? Array.from({ length: 10 }, (_, i) => files[i % 3]) : files
   const ready = list.length > 0 && !rows.includes('uploading')
@@ -134,7 +135,7 @@ export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }
           {list.map((f, i) => {
             const s: FileRowState = state === 'ten' ? 'uploaded' : rows[i]
             const Icon = f.kind === 'sheet' ? FileSpreadsheet : f.kind === 'pdf' ? FileText : Image
-            const bad = s === 'wrong-type' || s === 'too-large' || s === 'failed'
+            const bad = s === 'wrong-type' || s === 'too-large' || s === 'failed' || s === 'not-uploaded'
             const bytes = s === 'too-large' ? 14_200_000 : f.bytes
             const name = s === 'wrong-type' ? 'notas.docx' : f.name
             return (
@@ -143,7 +144,7 @@ export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm font-medium">{name}</span>
                   <span className={cn('text-xs', bad ? 'text-destructive' : 'text-muted-foreground')}>
-                    {s === 'too-large' ? t.importTooLarge(mb(bytes, lang)) : s === 'wrong-type' ? t.importWrongType : s === 'failed' ? t.uploadFailed : s === 'uploading' ? t.uploading : `${mb(bytes, lang)} MB · ${t.uploaded}`}
+                    {s === 'not-uploaded' ? t.importNotUploaded : s === 'too-large' ? t.importTooLarge(mb(bytes, lang)) : s === 'wrong-type' ? t.importWrongType : s === 'failed' ? t.uploadFailed : s === 'uploading' ? t.uploading : `${mb(bytes, lang)} MB · ${t.uploaded}`}
                   </span>
                 </div>
                 {s === 'uploading' ? <Spinner /> : s === 'uploaded' ? <Check className="text-muted-foreground size-4" /> : s === 'failed' ? <Button variant="outline" size="sm">{t.tryAgain}</Button> : null}
@@ -152,6 +153,15 @@ export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }
             )
           })}
         </ul>
+      )}
+      {state === 'running' && (
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertDescription className="flex flex-col items-start gap-2">
+            {t.importRunning}
+            <Button variant="outline" size="sm">{t.seeRunningImport}</Button>
+          </AlertDescription>
+        </Alert>
       )}
       {state === 'start-failed' && (
         <Alert variant="destructive">
@@ -162,7 +172,7 @@ export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }
           </AlertDescription>
         </Alert>
       )}
-      <Button className="self-start" disabled={!ready || state === 'starting'}>
+      <Button className="self-start" disabled={!ready || state === 'starting' || state === 'refused-on-start'}>
         {state === 'starting' ? <Spinner data-icon="inline-start" /> : <FileUp data-icon="inline-start" />}
         {t.startImport}
       </Button>
@@ -170,17 +180,17 @@ export function NewImport({ lang, state }: { lang: Lang; state: NewImportState }
   )
 }
 
-export type ImportState = 'running' | 'done' | 'unreadable' | 'no-wines' | 'gone'
+export type ImportState = 'running' | 'taking-longer' | 'done' | 'unreadable' | 'no-wines' | 'too-much' | 'gone'
 
 export function ImportPage({ lang, state }: { lang: Lang; state: ImportState }) {
   const t = cellarText[lang]
-  if (state === 'running')
+  if (state === 'running' || state === 'taking-longer')
     return (
       <Empty className="my-auto">
         <EmptyHeader>
           <EmptyMedia><Spinner className="size-8" /></EmptyMedia>
           <EmptyTitle>{t.reading}</EmptyTitle>
-          <EmptyDescription>{t.readingHint}</EmptyDescription>
+          <EmptyDescription>{state === 'taking-longer' ? t.takingLonger : t.readingHint}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     )
@@ -189,8 +199,8 @@ export function ImportPage({ lang, state }: { lang: Lang; state: ImportState }) 
       <Empty className="my-auto">
         <EmptyHeader>
           <EmptyMedia variant="icon">{state === 'gone' ? <SearchX /> : <CircleAlert />}</EmptyMedia>
-          <EmptyTitle>{state === 'unreadable' ? t.unreadable : state === 'no-wines' ? t.noWines : t.importGone}</EmptyTitle>
-          {state !== 'gone' && <EmptyDescription>{state === 'unreadable' ? t.unreadableHint : t.noWinesHint}</EmptyDescription>}
+          <EmptyTitle>{state === 'unreadable' ? t.unreadable : state === 'no-wines' ? t.noWines : state === 'too-much' ? t.tooMuch : t.importGone}</EmptyTitle>
+          {state !== 'gone' && <EmptyDescription>{state === 'unreadable' ? t.unreadableHint : state === 'too-much' ? t.tooMuchHint : t.noWinesHint}</EmptyDescription>}
         </EmptyHeader>
         <EmptyContent><Button variant="outline">{state === 'gone' ? t.goToWines : t.tryOtherFiles}</Button></EmptyContent>
       </Empty>

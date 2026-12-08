@@ -74,7 +74,6 @@ const pt = {
   missingTitle: 'Ainda não publicado',
   missingBody: (fields: string) => `Para publicar, adicione ${fields}.`,
   missing: { producer: 'o produtor', alcohol: 'o álcool', name: 'um nome', offers: 'um formato' },
-  and: 'e',
   incomplete: (fields: string) => `Um vinho publicado precisa de ${fields}. Despublique-o primeiro, ou preencha.`,
   saveBeforePublishTitle: 'Guardar as alterações antes de publicar?',
   saveAndPublish: 'Guardar e publicar',
@@ -142,6 +141,20 @@ const pt = {
   openCellar: 'Abrir Cellar',
   noWinesShort: 'Ainda sem vinhos.',
   countsFailed: 'Não foi possível carregar os vinhos.',
+  unpublishFailed: 'Não foi possível despublicar o vinho. Tente de novo.',
+  removeFailed: 'Não foi possível remover o vinho. Tente de novo.',
+  changedElsewhere: 'Este vinho foi alterado por outra pessoa. Verifique-o e tente de novo.',
+  photoRemoveFailed: 'Não foi possível remover a fotografia. Tente de novo.',
+  sheetWrongType: 'Use um ficheiro PDF.',
+  sheetFailed: 'Não foi possível carregar a ficha técnica. Tente de novo.',
+  sheetRemoveFailed: 'Não foi possível remover a ficha técnica. Tente de novo.',
+  priceHint: 'IVA incluído.',
+  importRunning: 'Outra importação ainda está a decorrer. Inicie esta quando terminar.',
+  seeRunningImport: 'Ver a importação em curso',
+  importNotUploaded: 'Este ficheiro não chegou. Remova-o e adicione-o de novo.',
+  takingLonger: 'Está a demorar mais do que o costume. Pode sair desta página e voltar mais tarde.',
+  tooMuch: 'Estes ficheiros têm demasiado para ler de uma vez',
+  tooMuchHint: 'Experimente menos ficheiros, ou divida a lista.',
 }
 
 const en: typeof pt = {
@@ -215,7 +228,6 @@ const en: typeof pt = {
   missingTitle: 'Not published yet',
   missingBody: (fields) => `To publish, add ${fields}.`,
   missing: { producer: 'the producer', alcohol: 'the alcohol', name: 'a name', offers: 'a format' },
-  and: 'and',
   incomplete: (fields) => `A published wine needs ${fields}. Unpublish it first, or fill it in.`,
   saveBeforePublishTitle: 'Save your changes before publishing?',
   saveAndPublish: 'Save and publish',
@@ -280,9 +292,23 @@ const en: typeof pt = {
   openCellar: 'Open Cellar',
   noWinesShort: 'No wines yet.',
   countsFailed: "Couldn't load the wines.",
+  unpublishFailed: "Couldn't unpublish the wine. Try again.",
+  removeFailed: "Couldn't remove the wine. Try again.",
+  changedElsewhere: 'This wine was changed by someone else. Check it and try again.',
+  photoRemoveFailed: "Couldn't remove the photo. Try again.",
+  sheetWrongType: 'Use a PDF file.',
+  sheetFailed: "Couldn't upload the technical sheet. Try again.",
+  sheetRemoveFailed: "Couldn't remove the technical sheet. Try again.",
+  priceHint: 'VAT included.',
+  importRunning: "Another import is still running. Start this one once it's done.",
+  seeRunningImport: 'See the running import',
+  importNotUploaded: "This file didn't arrive. Remove it and add it again.",
+  takingLonger: 'This is taking longer than usual. You can leave this page and come back later.',
+  tooMuch: 'These files hold too much to read at once',
+  tooMuchHint: 'Try fewer files, or split the list.',
 }
 
 export const cellarText: Record<Lang, typeof pt> = { pt, en }
 export type CellarText = typeof pt
-export const list = (items: string[], and: string) =>
-  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}`
+export const list = (items: string[], lang: Lang) =>
+  new Intl.ListFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { type: 'conjunction' }).format(items)

@@ -18,11 +18,11 @@ import { cn } from '@/lib/utils'
 import type { Lang } from '../text'
 import type { Wine } from './data'
 import { Reference } from './Reference'
-import { type CellarText, cellarText } from './text'
+import { type CellarText, cellarText, list } from './text'
 
 export type FormState =
   | 'empty' | 'filled' | 'suggestions' | 'no-suggestions' | 'refused-en' | 'refused-format' | 'too-many-formats'
-  | 'too-many-grapes' | 'other-size' | 'saving' | 'saved' | 'failed' | 'leave' | 'stale'
+  | 'too-many-grapes' | 'other-size' | 'saving' | 'saved' | 'failed' | 'leave' | 'stale' | 'incomplete'
 
 const sizeKey = (o: { volumeMl: number; units: number }) =>
   o.units === 1 ? ({ 375: 's375', 500: 's500', 750: 's750', 1500: 'magnum' } as const)[o.volumeMl as 375] ?? 'other'
@@ -92,16 +92,17 @@ export function WineForm({ lang, state, wine, onPage, single }: { lang: Lang; st
 
       <FieldSet>
         <FieldLegend>{t.formats}</FieldLegend>
+        <FieldDescription>{t.priceHint}</FieldDescription>
         <div className="flex flex-col gap-3">
           {(many ? Array.from({ length: 20 }, (_, i) => offers[i % offers.length]) : offers).slice(0, many ? 4 : undefined).map((o, i) => (
-            <FormatRow key={i} t={t} offer={o} error={state === 'refused-format' && i === offers.length - 1 ? t.priceRequired : undefined} readOnly={lockedForSave} />
+            <FormatRow key={i} t={t} offer={o} single={single} error={state === 'refused-format' && i === offers.length - 1 ? t.priceRequired : undefined} readOnly={lockedForSave} />
           ))}
           {many && <p className="text-muted-foreground text-sm">…</p>}
           {state === 'other-size' && (
-            <FormatRow t={t} offer={{ id: 'y', volumeMl: 3000, units: 1, cents: 21000 }} readOnly={false} />
+            <FormatRow t={t} single={single} offer={{ id: 'y', volumeMl: 3000, units: 1, cents: 21000, label: { pt: 'Garrafeira', en: 'Garrafeira' } }} readOnly={false} />
           )}
           {state === 'refused-format' && (
-            <FormatRow t={t} offer={{ id: 'x', volumeMl: 750, units: 1, cents: 0 }} error={t.priceRequired} readOnly={false} />
+            <FormatRow t={t} single={single} offer={{ id: 'x', volumeMl: 750, units: 1, cents: 0 }} error={t.priceRequired} readOnly={false} />
           )}
           <div className="flex items-center gap-3">
             <Button type="button" variant="outline" size="sm" disabled={many}><Plus data-icon="inline-start" />{t.addFormat}</Button>
@@ -117,6 +118,12 @@ export function WineForm({ lang, state, wine, onPage, single }: { lang: Lang; st
           <AlertAction className="static col-start-3 row-start-1">
             <Button size="sm" variant="outline">{t.loadLatest}</Button>
           </AlertAction>
+        </Alert>
+      )}
+      {state === 'incomplete' && (
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertDescription>{t.incomplete(list([t.missing.producer], lang))}</AlertDescription>
         </Alert>
       )}
       {state === 'failed' && (
@@ -181,7 +188,7 @@ function TranslatedField({ id, label, value, error, showing, multiline, readOnly
   )
 }
 
-function FormatRow({ t, offer, error, readOnly }: { t: CellarText; offer: Wine['offers'][number]; error?: string; readOnly: boolean }) {
+function FormatRow({ t, offer, error, readOnly, single }: { t: CellarText; offer: Wine['offers'][number]; error?: string; readOnly: boolean; single?: boolean }) {
   const key = sizeKey(offer)
   const price = offer.cents ? (offer.cents / 100).toFixed(2).replace('.', ',') : ''
   return (
@@ -219,7 +226,17 @@ function FormatRow({ t, offer, error, readOnly }: { t: CellarText; offer: Wine['
       </Field>
       <Field>
         <FieldLabel className="sr-only">{t.label}</FieldLabel>
-        <Input placeholder={t.labelHint} defaultValue={offer.label?.pt ?? ''} readOnly={readOnly} />
+        <InputGroup>
+          <InputGroupInput placeholder={t.labelHint} defaultValue={offer.label?.pt ?? ''} readOnly={readOnly} />
+          {!single && (
+            <InputGroupAddon align="inline-end">
+              <ToggleGroup type="single" size="sm" value="pt" className="h-6">
+                <ToggleGroupItem value="pt" className="h-6 px-1.5 text-xs">PT</ToggleGroupItem>
+                <ToggleGroupItem value="en" className="h-6 px-1.5 text-xs">EN</ToggleGroupItem>
+              </ToggleGroup>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
       </Field>
       <Button type="button" variant="ghost" size="icon" aria-label={t.removeFormat}><Trash2 /></Button>
     </div>

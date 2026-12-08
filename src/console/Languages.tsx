@@ -29,6 +29,7 @@ const words = {
     stale: 'Isto foi alterado por outra pessoa desde que o abriu.',
     loadLatest: 'Carregar a versão mais recente',
     failed: 'Não foi possível guardar. Verifique a ligação e tente de novo.',
+    drafted: (n: number, l: string) => n === 1 ? `${n} vinho publicado só tem nome em ${l} e volta a rascunho.` : `${n} vinhos publicados só têm nome em ${l} e voltam a rascunho.`,
   },
   en: {
     languages: 'Languages',
@@ -45,17 +46,18 @@ const words = {
     stale: 'This was changed by someone else since you opened it.',
     loadLatest: 'Load the latest',
     failed: "Couldn't save. Check your connection and try again.",
+    drafted: (n: number, l: string) => n === 1 ? `${n} published wine is named only in ${l} and goes back to drafts.` : `${n} published wines are named only in ${l} and go back to drafts.`,
   },
 }
 const names = { pt: 'Português', en: 'English' } as const
 
-export type LanguagesState = 'one' | 'two' | 'removing' | 'saving' | 'saved' | 'failed' | 'stale' | 'read-only' | 'read-only-two'
+export type LanguagesState = 'one' | 'two' | 'removing' | 'counting' | 'drafted' | 'saving' | 'saved' | 'failed' | 'stale' | 'read-only' | 'read-only-two'
 
 export function Languages({ lang, state }: { lang: Lang; state: LanguagesState }) {
   const w = words[lang]
-  const ticked = { pt: true, en: !['one', 'removing', 'read-only'].includes(state) }
+  const ticked = { pt: true, en: !['one', 'removing', 'counting', 'drafted', 'read-only'].includes(state) }
   const both = ticked.pt && ticked.en
-  const changed = ['removing', 'saving', 'failed', 'stale'].includes(state)
+  const changed = ['removing', 'counting', 'drafted', 'saving', 'failed', 'stale'].includes(state)
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 py-4">
       <div className="flex flex-col gap-1">
@@ -112,8 +114,8 @@ export function Languages({ lang, state }: { lang: Lang; state: LanguagesState }
               </Alert>
             )}
             <Field orientation="horizontal">
-              <Button type="submit" disabled={!changed || state === 'saving'}>
-                {state === 'saving' && <Spinner data-icon="inline-start" />}
+              <Button type="submit" disabled={!changed || state === 'saving' || state === 'counting'}>
+                {(state === 'saving' || state === 'counting') && <Spinner data-icon="inline-start" />}
                 {w.save}
               </Button>
               {changed && <Button type="button" variant="ghost" disabled={state === 'saving'}>{w.discard}</Button>}
@@ -122,11 +124,12 @@ export function Languages({ lang, state }: { lang: Lang; state: LanguagesState }
           </FieldGroup>
         </form>
       )}
-      <AlertDialog open={state === 'removing'}>
+      <AlertDialog open={state === 'removing' || state === 'drafted'}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{w.removeTitle(names.en)}</AlertDialogTitle>
             <AlertDialogDescription>{w.removeBody(names.en)}</AlertDialogDescription>
+            {state === 'drafted' && <AlertDialogDescription>{w.drafted(3, names.en)}</AlertDialogDescription>}
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{w.cancel}</AlertDialogCancel>

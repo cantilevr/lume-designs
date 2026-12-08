@@ -28,12 +28,10 @@ export function Wines({ lang, state }: { lang: Lang; state: WinesState }) {
           <h1 className="text-2xl font-semibold tracking-tight">{t.wines}</h1>
           <SharedLinkLine t={t} state={state === 'no-address' ? 'none' : 'set'} />
         </div>
-        {state !== 'read-only' && (
-          <div className="flex gap-2">
-            <Button variant="outline"><FileUp data-icon="inline-start" />{t.import}</Button>
-            <Button><Plus data-icon="inline-start" />{t.addWine}</Button>
-          </div>
-        )}
+        <div className="flex gap-2">
+          <Button variant="outline"><FileUp data-icon="inline-start" />{t.import}</Button>
+          {state !== 'read-only' && <Button><Plus data-icon="inline-start" />{t.addWine}</Button>}
+        </div>
       </div>
 
       {state === 'no-whatsapp' && (

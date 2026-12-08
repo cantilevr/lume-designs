@@ -31,10 +31,13 @@ export function AddWine({ lang, state, single }: { lang: Lang; state: FormState;
 }
 
 export type WineState =
-  | 'draft-missing' | 'draft-complete' | 'published' | 'publishing' | 'publish-failed' | 'incomplete' | 'save-before-publish'
-  | 'remove' | 'removing' | 'gone' | 'stale' | 'read-only' | 'no-publish'
+  | 'draft-missing' | 'draft-complete' | 'published' | 'publishing' | 'publish-failed' | 'unpublish-failed'
+  | 'publish-incomplete' | 'save-incomplete' | 'changed-on-button' | 'save-before-publish'
+  | 'remove' | 'removing' | 'remove-failed' | 'gone' | 'stale' | 'read-only' | 'no-publish' | 'no-remove'
   | 'photo-none' | 'photo-uploading' | 'photo-wrong-type' | 'photo-too-large' | 'photo-failed' | 'photo-remove' | 'photo-done'
-  | 'sheet-none' | 'sheet-uploading' | 'sheet-too-large' | 'sheet-failed' | 'sheet-remove'
+  | 'photo-remove-failed' | 'photo-no-permission'
+  | 'sheet-none' | 'sheet-uploading' | 'sheet-done' | 'sheet-wrong-type' | 'sheet-too-large' | 'sheet-failed' | 'sheet-remove'
+  | 'sheet-remove-failed' | 'sheet-no-permission'
 
 export function WinePage({ lang, state, single }: { lang: Lang; state: WineState; single?: boolean }) {
   const t = cellarText[lang]
@@ -51,13 +54,14 @@ export function WinePage({ lang, state, single }: { lang: Lang; state: WineState
   const wine: WineData =
     state === 'draft-missing' || state === 'save-before-publish' ? wines[5]
       : state === 'draft-complete' ? wines[4]
+        : state === 'publish-incomplete' ? { ...wines[4], missing: ['alcohol'] as WineData['missing'] }
         : state === 'photo-none' ? { ...crasto, photo: null }
           : state === 'sheet-none' ? { ...crasto, sheet: null }
             : crasto
   const draft = wine.status === 'DRAFT'
   const name = [wine.producer, text(wine.name, lang), wine.vintage].filter(Boolean).join(' ')
   const readOnly = state === 'read-only'
-  const missing: WineData['missing'] = state === 'incomplete' ? ['producer'] : wine.missing
+  const missing = wine.missing
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 py-4">
       <div className="flex items-start gap-4">
@@ -68,7 +72,7 @@ export function WinePage({ lang, state, single }: { lang: Lang; state: WineState
         </div>
         {!readOnly && state !== 'no-publish' && (
           draft ? (
-            <Button disabled={state === 'draft-missing'}>{t.publish}</Button>
+            <Button disabled={missing.length > 0}>{t.publish}</Button>
           ) : (
             <Button variant="outline" disabled={state === 'publishing'}>
               {state === 'publishing' && <Spinner data-icon="inline-start" />}
@@ -76,7 +80,7 @@ export function WinePage({ lang, state, single }: { lang: Lang; state: WineState
             </Button>
           )
         )}
-        {!readOnly && (
+        {!readOnly && state !== 'no-remove' && (
           <DropdownMenu open={state === 'remove' || undefined} modal={false}>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" aria-label={t.more}><MoreHorizontal /></Button>
@@ -88,23 +92,17 @@ export function WinePage({ lang, state, single }: { lang: Lang; state: WineState
         )}
       </div>
 
-      {(draft || state === 'incomplete') && missing.length > 0 && (
-        <Alert variant={state === 'incomplete' ? 'destructive' : 'default'}>
+      {draft && missing.length > 0 && (
+        <Alert>
           <CircleAlert />
-          {state !== 'incomplete' && <AlertTitle>{t.missingTitle}</AlertTitle>}
-          <AlertDescription>
-            {state === 'incomplete'
-              ? t.incomplete(list(missing.map((m) => t.missing[m]), t.and))
-              : t.missingBody(list(missing.map((m) => t.missing[m]), t.and))}
-          </AlertDescription>
+          <AlertTitle>{t.missingTitle}</AlertTitle>
+          <AlertDescription>{t.missingBody(list(missing.map((m) => t.missing[m]), lang))}</AlertDescription>
         </Alert>
       )}
-      {state === 'publish-failed' && (
-        <div className="bg-popover fixed right-6 bottom-6 flex flex-col gap-0.5 rounded-lg border p-4 text-sm shadow-lg">
-          <span className="font-medium">{t.publishFailed}</span>
-          <Reference lang={lang} id="9a01bc33c5e74a8b9d0f1e2a3b4c5d6f" />
-        </div>
-      )}
+      {state === 'publish-failed' && <Toast text={t.publishFailed} lang={lang} />}
+      {state === 'unpublish-failed' && <Toast text={t.unpublishFailed} lang={lang} />}
+      {state === 'remove-failed' && <Toast text={t.removeFailed} lang={lang} />}
+      {state === 'changed-on-button' && <Toast text={t.changedElsewhere} />}
 
       {readOnly ? (
         <SheetField t={t} lang={lang} wine={wine} state={state} readOnly />
@@ -125,7 +123,7 @@ export function WinePage({ lang, state, single }: { lang: Lang; state: WineState
           wine={wine}
           onPage
           single={single}
-          state={state === 'stale' ? 'stale' : state === 'save-before-publish' || state === 'incomplete' ? 'filled' : state === 'photo-done' ? 'saved' : 'empty'}
+          state={state === 'stale' ? 'stale' : state === 'save-incomplete' ? 'incomplete' : state === 'save-before-publish' ? 'filled' : 'empty'}
         />
       )}
 
@@ -171,10 +169,20 @@ export function WinePage({ lang, state, single }: { lang: Lang; state: WineState
   )
 }
 
+function Toast({ text, lang }: { text: string; lang?: Lang }) {
+  return (
+    <div role="status" className="bg-popover fixed right-6 bottom-6 z-50 flex max-w-sm flex-col gap-0.5 rounded-lg border p-4 text-sm shadow-lg">
+      <span className="font-medium">{text}</span>
+      {lang && <Reference lang={lang} id="9a01bc33c5e74a8b9d0f1e2a3b4c5d6f" />}
+    </div>
+  )
+}
+
 function PhotoField({ t, lang, wine, state }: { t: CellarText; lang: Lang; wine: WineData; state: WineState }) {
   const bad = state === 'photo-wrong-type' || state === 'photo-too-large'
   const uploading = state === 'photo-uploading'
   const src = uploading ? photos.white : wine.photo
+  const allowed = state !== 'photo-no-permission'
   return (
     <FieldSet>
       <FieldLegend>{t.photo}</FieldLegend>
@@ -183,7 +191,7 @@ function PhotoField({ t, lang, wine, state }: { t: CellarText; lang: Lang; wine:
           {src ? <img src={src} alt="" className={cn('size-full object-contain', uploading && 'opacity-40')} /> : <WineIcon className="text-muted-foreground size-8" />}
           {uploading && <Spinner className="absolute size-6" />}
         </div>
-        <div className="flex flex-wrap gap-2">
+        {allowed && <div className="flex flex-wrap gap-2">
             {src ? (
               <>
                 <Button variant="outline" size="sm" disabled={uploading}><Pencil data-icon="inline-start" />{t.change}</Button>
@@ -192,11 +200,13 @@ function PhotoField({ t, lang, wine, state }: { t: CellarText; lang: Lang; wine:
             ) : (
               <Button variant="outline" size="sm"><ImageUp data-icon="inline-start" />{t.uploadPhoto}</Button>
             )}
-        </div>
+        </div>}
       </div>
       {state === 'photo-wrong-type' ? <FieldError>{t.photoWrongType}</FieldError>
         : state === 'photo-too-large' ? <FieldError>{t.photoTooLarge(mb(7_340_032, lang))}</FieldError>
-          : state === 'photo-failed' ? <FieldError>{t.photoFailed}</FieldError>
+          : state === 'photo-failed' ? <FieldError className="flex flex-col items-start gap-1">{t.photoFailed}<Reference lang={lang} id="7c3e1a9b0d2f4e6a8b1c3d5e7f9a0b2c" /></FieldError>
+            : state === 'photo-remove-failed' ? <FieldError>{t.photoRemoveFailed}</FieldError>
+            : !allowed ? null
             : <FieldDescription>{t.photoHint}{state === 'photo-done' && <span className="ml-2">{t.saved}</span>}</FieldDescription>}
     </FieldSet>
   )
@@ -205,11 +215,13 @@ function PhotoField({ t, lang, wine, state }: { t: CellarText; lang: Lang; wine:
 function SheetField({ t, lang, wine, state, readOnly }: { t: CellarText; lang: Lang; wine: WineData; state: WineState; readOnly: boolean }) {
   const uploading = state === 'sheet-uploading'
   const sheet = uploading ? { name: 'ficha-tecnica.pdf', bytes: 2_100_000 } : wine.sheet
+  const allowed = !readOnly && state !== 'sheet-no-permission'
+  const bad = state === 'sheet-too-large' || state === 'sheet-wrong-type'
   return (
     <FieldSet>
       <FieldLegend>{t.sheet}</FieldLegend>
       {sheet ? (
-        <div className={cn('flex items-center gap-3 rounded-lg border p-3', state === 'sheet-too-large' && 'border-destructive')}>
+        <div className={cn('flex items-center gap-3 rounded-lg border p-3', bad && 'border-destructive')}>
           <FileText className="text-muted-foreground size-5 shrink-0" />
           <div className="flex min-w-0 flex-1 flex-col">
             <a href="#wine" className="truncate text-sm font-medium underline-offset-4 hover:underline">{t.sheet}</a>
@@ -217,21 +229,23 @@ function SheetField({ t, lang, wine, state, readOnly }: { t: CellarText; lang: L
               {uploading ? t.uploading : `PDF, ${mb(sheet.bytes, lang)} MB`}
             </span>
           </div>
-          {uploading ? <Spinner /> : !readOnly && (
+          {uploading ? <Spinner /> : allowed && (
             <div className="flex gap-1">
               <Button variant="ghost" size="sm">{t.change}</Button>
               <Button variant="ghost" size="sm">{t.remove}</Button>
             </div>
           )}
         </div>
-      ) : readOnly ? (
+      ) : !allowed ? (
         <span className="text-muted-foreground text-sm">{t.notSet}</span>
       ) : (
         <Button variant="outline" size="sm" className="self-start"><Upload data-icon="inline-start" />{t.uploadSheet}</Button>
       )}
       {state === 'sheet-too-large' ? <FieldError>{t.sheetTooLarge(mb(12_800_000, lang))}</FieldError>
-        : state === 'sheet-failed' ? <FieldError>{lang === 'pt' ? 'Não foi possível carregar a ficha técnica. Tente de novo.' : "Couldn't upload the technical sheet. Try again."}</FieldError>
-          : !readOnly && <FieldDescription>{t.sheetHint}</FieldDescription>}
+        : state === 'sheet-wrong-type' ? <FieldError>{t.sheetWrongType}</FieldError>
+        : state === 'sheet-failed' ? <FieldError className="flex flex-col items-start gap-1">{t.sheetFailed}<Reference lang={lang} id="2d4f6a8c0e1b3d5f7a9c1e3b5d7f9a1c" /></FieldError>
+        : state === 'sheet-remove-failed' ? <FieldError>{t.sheetRemoveFailed}</FieldError>
+        : allowed && <FieldDescription>{t.sheetHint}{state === 'sheet-done' && <span className="ml-2">{t.saved}</span>}</FieldDescription>}
     </FieldSet>
   )
 }
