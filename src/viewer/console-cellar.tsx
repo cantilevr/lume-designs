@@ -49,6 +49,7 @@ export const consoleCellarStates: DesignState[] = [
   s('Add a wine', 'add-wine-refused-en', 'A refusal in English', `${W}/new`, "The English name too long: shown in English, the EN switch marked.", (c) => add(c, 'refused-en')),
   s('Add a wine', 'add-wine-refused-format', 'A refusal on a format', `${W}/new`, 'A format without a price, under its row.', (c) => add(c, 'refused-format')),
   s('Add a wine', 'add-wine-other-size', 'Another size', `${W}/new`, 'A size that is no preset: Other, with the millilitres and the units.', (c) => add(c, 'other-size')),
+  s('Add a wine', 'add-wine-no-size', 'No size', `${W}/new`, 'An added format, its size left without choosing one: the placeholder, and the refusal under it.', (c) => add(c, 'no-size')),
   s('Add a wine', 'add-wine-too-many-formats', 'Too many formats', `${W}/new`, 'Twenty formats: Add a format disabled.', (c) => add(c, 'too-many-formats')),
   s('Add a wine', 'add-wine-too-many-grapes', 'Too many grapes', `${W}/new`, 'Ten grapes: the input disabled.', (c) => add(c, 'too-many-grapes')),
   s('Add a wine', 'add-wine-saving', 'Saving', `${W}/new`, "Save's spinner; the fields read-only.", (c) => add(c, 'saving')),
