@@ -22,7 +22,7 @@ import { type CellarText, cellarText, list } from './text'
 
 export type FormState =
   | 'empty' | 'filled' | 'suggestions' | 'no-suggestions' | 'refused-en' | 'refused-format' | 'too-many-formats'
-  | 'too-many-grapes' | 'other-size' | 'saving' | 'saved' | 'failed' | 'leave' | 'stale' | 'incomplete'
+  | 'too-many-grapes' | 'other-size' | 'no-size' | 'saving' | 'saved' | 'failed' | 'leave' | 'stale' | 'incomplete'
 
 const sizeKey = (o: { volumeMl: number; units: number }) =>
   o.units === 1 ? ({ 375: 's375', 500: 's500', 750: 's750', 1500: 'magnum' } as const)[o.volumeMl as 375] ?? 'other'
@@ -100,6 +100,9 @@ export function WineForm({ lang, state, wine, onPage, single }: { lang: Lang; st
           {many && <p className="text-muted-foreground text-sm">…</p>}
           {state === 'other-size' && (
             <FormatRow t={t} single={single} offer={{ id: 'y', volumeMl: 3000, units: 1, cents: 21000, label: { pt: 'Garrafeira', en: 'Garrafeira' } }} readOnly={false} />
+          )}
+          {state === 'no-size' && (
+            <FormatRow t={t} single={single} offer={{ id: 'z', volumeMl: 750, units: 1, cents: 0 }} noSize sizeError={t.sizeRequired} readOnly={false} />
           )}
           {state === 'refused-format' && (
             <FormatRow t={t} single={single} offer={{ id: 'x', volumeMl: 750, units: 1, cents: 0 }} error={t.priceRequired} readOnly={false} />
@@ -188,15 +191,15 @@ function TranslatedField({ id, label, value, error, showing, multiline, readOnly
   )
 }
 
-function FormatRow({ t, offer, error, readOnly, single }: { t: CellarText; offer: Wine['offers'][number]; error?: string; readOnly: boolean; single?: boolean }) {
-  const key = sizeKey(offer)
+function FormatRow({ t, offer, error, noSize, sizeError, readOnly, single }: { t: CellarText; offer: Wine['offers'][number]; error?: string; noSize?: boolean; sizeError?: string; readOnly: boolean; single?: boolean }) {
+  const key = noSize ? '' : sizeKey(offer)
   const price = offer.cents ? (offer.cents / 100).toFixed(2).replace('.', ',') : ''
   return (
     <div className="grid grid-cols-[12rem_8rem_1fr_auto] items-start gap-3">
-      <Field>
+      <Field data-invalid={sizeError ? true : undefined}>
         <FieldLabel className="sr-only">{t.size}</FieldLabel>
         <Select value={key}>
-          <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-full" aria-invalid={sizeError ? true : undefined}><SelectValue placeholder={t.sizeChoose} /></SelectTrigger>
           <SelectContent>
             {(Object.keys(t.sizes) as (keyof CellarText['sizes'])[]).map((k) => (
               <SelectItem key={k} value={k}>{t.sizes[k]}</SelectItem>
@@ -215,6 +218,7 @@ function FormatRow({ t, offer, error, readOnly, single }: { t: CellarText; offer
             </InputGroup>
           </div>
         )}
+        {sizeError && <FieldError>{sizeError}</FieldError>}
       </Field>
       <Field data-invalid={error ? true : undefined}>
         <FieldLabel className="sr-only">{t.priceEuros}</FieldLabel>
