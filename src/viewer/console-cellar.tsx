@@ -1,8 +1,6 @@
 import { casaFerreira } from '@/console/data'
 import { HomeWithCellar, ImportPage, NewImport, SharedLink } from '@/console/cellar/Other'
-import { AddWine, WinePage } from '@/console/cellar/Wine'
 import { Wines } from '@/console/cellar/Wines'
-import { Languages } from '@/console/Languages'
 import { Shell, type ShellPage } from '@/console/Shell'
 import type { Ctx, DesignState } from './states'
 
@@ -15,11 +13,7 @@ const s = (group: string, id: string, label: string, route: string, note: string
   ({ app: 'console', group, id, label, route, note, render })
 
 const W = '/accounts/{accountId}/cellar/wines'
-const L = '/accounts/{accountId}/settings/languages'
-const langs = (ctx: Ctx, state: Parameters<typeof Languages>[0]['state']) => inCellar(ctx, 'languages', [ctx.t.settings, ctx.t.languages], <Languages lang={ctx.lang} state={state} />)
 const wines = (ctx: Ctx, state: Parameters<typeof Wines>[0]['state']) => inCellar(ctx, 'wines', ['Cellar', ctx.t.wines], <Wines lang={ctx.lang} state={state} />)
-const add = (ctx: Ctx, state: Parameters<typeof AddWine>[0]['state']) => inCellar(ctx, 'wines', ['Cellar', ctx.t.wines, ctx.lang === 'pt' ? 'Adicionar vinho' : 'Add a wine'], <AddWine lang={ctx.lang} state={state} />)
-const wine = (ctx: Ctx, state: Parameters<typeof WinePage>[0]['state']) => inCellar(ctx, 'wines', ['Cellar', ctx.t.wines, 'Quinta do Crasto'], <WinePage lang={ctx.lang} state={state} />)
 const link = (ctx: Ctx, state: Parameters<typeof SharedLink>[0]['state']) => inCellar(ctx, 'shared-link', [ctx.t.settings, ctx.t.sharedLink], <SharedLink lang={ctx.lang} state={state} />,
   state === 'cellar-off' ? { ...casaFerreira, products: ['menu'] } : state === 'no-whatsapp' ? { ...casaFerreira, whatsapp: null } : casaFerreira)
 const newImport = (ctx: Ctx, state: Parameters<typeof NewImport>[0]['state']) => inCellar(ctx, 'import', ['Cellar', ctx.t.import], <NewImport lang={ctx.lang} state={state} />)
@@ -41,59 +35,6 @@ export const consoleCellarStates: DesignState[] = [
   s('Wines', 'wines-read-only', 'Without cellar:wines:add', W, 'No Add a wine; Import stays with cellar:imports:start.', (c) => wines(c, 'read-only')),
   s('Wines', 'wines-load-more-failed', "Couldn't load more", W, 'The alert under the table, with the reference and its copy button; Load more stays.', (c) => wines(c, 'load-more-failed')),
 
-  s('Add a wine', 'add-wine', 'Empty', `${W}/new`, 'A new wine: everything empty, one 750 ml format without a price.', (c) => add(c, 'empty')),
-  s('Add a wine', 'add-wine-filled', 'Changed', `${W}/new`, 'Filled in, before Save.', (c) => add(c, 'filled')),
-  s('Add a wine', 'add-wine-one-language', 'One language', `${W}/new`, 'An account with one language: name and notes are plain fields, no PT and EN switch.', (c) => inCellar(c, 'wines', ['Cellar', c.t.wines, c.lang === 'pt' ? 'Adicionar vinho' : 'Add a wine'], <AddWine lang={c.lang} state="filled" single />)),
-  s('Add a wine', 'add-wine-suggestions', 'Suggestions', `${W}/new`, 'Typing a producer: what the seller typed before.', (c) => add(c, 'suggestions')),
-  s('Add a wine', 'add-wine-no-suggestions', 'No suggestions', `${W}/new`, 'Nothing typed before matches.', (c) => add(c, 'no-suggestions')),
-  s('Add a wine', 'add-wine-refused-en', 'A refusal in English', `${W}/new`, "The English name too long: shown in English, the EN switch marked.", (c) => add(c, 'refused-en')),
-  s('Add a wine', 'add-wine-refused-format', 'A refusal on a format', `${W}/new`, 'A format without a price, under its row.', (c) => add(c, 'refused-format')),
-  s('Add a wine', 'add-wine-other-size', 'Another size', `${W}/new`, 'A size that is no preset: Other, with the millilitres and the units.', (c) => add(c, 'other-size')),
-  s('Add a wine', 'add-wine-no-size', 'No size', `${W}/new`, 'An added format, its size left without choosing one: the placeholder, and the refusal under it.', (c) => add(c, 'no-size')),
-  s('Add a wine', 'add-wine-too-many-formats', 'Too many formats', `${W}/new`, 'Twenty formats: Add a format disabled.', (c) => add(c, 'too-many-formats')),
-  s('Add a wine', 'add-wine-too-many-grapes', 'Too many grapes', `${W}/new`, 'Ten grapes: the input disabled.', (c) => add(c, 'too-many-grapes')),
-  s('Add a wine', 'add-wine-saving', 'Saving', `${W}/new`, "Save's spinner; the fields read-only.", (c) => add(c, 'saving')),
-  s('Add a wine', 'add-wine-failed', "Couldn't save", `${W}/new`, 'A 5xx: the alert, with the reference and its copy button.', (c) => add(c, 'failed')),
-  s('Add a wine', 'add-wine-leave', 'Leaving with changes', `${W}/new`, 'Moving away with something typed.', (c) => add(c, 'leave')),
-
-  s('A wine', 'wine-draft-missing', 'A draft, missing something', `${W}/{wineId}`, "What keeps it from being published, joined in the page's language; Publish disabled.", (c) => wine(c, 'draft-missing')),
-  s('A wine', 'wine-draft-complete', 'A draft, complete', `${W}/{wineId}`, 'Publish on.', (c) => wine(c, 'draft-complete')),
-  s('A wine', 'wine', 'Published', `${W}/{wineId}`, 'A published wine: Unpublish, its photo and sheet, the form.', (c) => wine(c, 'published')),
-  s('A wine', 'wine-publishing', 'Publishing, unpublishing', `${W}/{wineId}`, "The button's spinner, after the delay.", (c) => wine(c, 'publishing')),
-  s('A wine', 'wine-save-before-publish', 'Publishing with changes', `${W}/{wineId}`, 'Unsaved changes: save them first?', (c) => wine(c, 'save-before-publish')),
-  s('A wine', 'wine-publish-failed', "Couldn't publish", `${W}/{wineId}`, 'The toast, with the reference and its copy button.', (c) => wine(c, 'publish-failed')),
-  s('A wine', 'wine-unpublish-failed', "Couldn't unpublish", `${W}/{wineId}`, 'The toast, with the reference and its copy button.', (c) => wine(c, 'unpublish-failed')),
-  s('A wine', 'wine-publish-incomplete', 'Publish refused as incomplete', `${W}/{wineId}`, "The refusal's missing in MissingAlert; the wine reloads.", (c) => wine(c, 'publish-incomplete')),
-  s('A wine', 'wine-save-incomplete', 'Refused as incomplete, on saving', `${W}/{wineId}`, "A save that would leave a published wine incomplete: the form's alert.", (c) => wine(c, 'save-incomplete')),
-  s('A wine', 'wine-changed-on-button', 'Changed by someone else, on a button', `${W}/{wineId}`, 'A 409 on Publish, Unpublish, Remove, the photo or the sheet: the wine refetched, and the toast.', (c) => wine(c, 'changed-on-button')),
-  s('A wine', 'wine-remove', 'Removing', `${W}/{wineId}`, 'The dialog.', (c) => wine(c, 'remove')),
-  s('A wine', 'wine-removing', 'Removing, waiting', `${W}/{wineId}`, "The dialog's spinner; Cancel waits.", (c) => wine(c, 'removing')),
-  s('A wine', 'wine-remove-failed', "Couldn't remove", `${W}/{wineId}`, 'The toast, with the reference and its copy button.', (c) => wine(c, 'remove-failed')),
-  s('A wine', 'wine-gone', 'Removed by someone else', `${W}/{wineId}`, 'A 404: the wine is gone.', (c) => wine(c, 'gone')),
-  s('A wine', 'wine-stale', "The form's states: stale", `${W}/{wineId}`, 'A newer version came on the stream: the alert at once, what was typed kept. The rest as Add a wine.', (c) => wine(c, 'stale')),
-  s('A wine', 'wine-one-language', "The form's states: one language", `${W}/{wineId}`, 'An account with one language: no PT and EN switch.', (c) => inCellar(c, 'wines', ['Cellar', c.t.wines, 'Quinta do Crasto'], <WinePage lang={c.lang} state="published" single />)),
-  s('A wine', 'wine-read-only', 'Without cellar:wines:change', `${W}/{wineId}`, 'Values only, the photo in the header only, the sheet as a link; no Publish, no menu.', (c) => wine(c, 'read-only')),
-  s('A wine', 'wine-no-publish', 'Without cellar:wines:publish or :unpublish', `${W}/{wineId}`, 'No Publish or Unpublish.', (c) => wine(c, 'no-publish')),
-  s('A wine', 'wine-no-remove', 'Without cellar:wines:remove', `${W}/{wineId}`, 'No menu.', (c) => wine(c, 'no-remove')),
-  s('A wine: photo', 'wine-photo-none', 'None yet', `${W}/{wineId}`, 'A bottle, Upload a photo.', (c) => wine(c, 'photo-none')),
-  s('A wine: photo', 'wine-photo-uploading', 'Uploading', `${W}/{wineId}`, 'The picture, dimmed, with a spinner.', (c) => wine(c, 'photo-uploading')),
-  s('A wine: photo', 'wine-photo-done', 'Done', `${W}/{wineId}`, 'Saved beside the hint, for 3 seconds.', (c) => wine(c, 'photo-done')),
-  s('A wine: photo', 'wine-photo-wrong-type', 'Wrong type', `${W}/{wineId}`, 'Before sending.', (c) => wine(c, 'photo-wrong-type')),
-  s('A wine: photo', 'wine-photo-too-large', 'Too large', `${W}/{wineId}`, 'Before sending, with its size.', (c) => wine(c, 'photo-too-large')),
-  s('A wine: photo', 'wine-photo-failed', 'Failed', `${W}/{wineId}`, 'The old photo back, with the sentence and the reference.', (c) => wine(c, 'photo-failed')),
-  s('A wine: photo', 'wine-photo-remove', 'Removing', `${W}/{wineId}`, 'The dialog.', (c) => wine(c, 'photo-remove')),
-  s('A wine: photo', 'wine-photo-remove-failed', 'Removing failed', `${W}/{wineId}`, 'Under the photo.', (c) => wine(c, 'photo-remove-failed')),
-  s('A wine: photo', 'wine-photo-no-permission', "Without the photo's permissions", `${W}/{wineId}`, 'The photo, without Upload, Change or Remove.', (c) => wine(c, 'photo-no-permission')),
-  s('A wine: sheet', 'wine-sheet-none', 'None yet', `${W}/{wineId}`, 'Upload a technical sheet.', (c) => wine(c, 'sheet-none')),
-  s('A wine: sheet', 'wine-sheet-uploading', 'Uploading', `${W}/{wineId}`, 'The row, with a spinner.', (c) => wine(c, 'sheet-uploading')),
-  s('A wine: sheet', 'wine-sheet-done', 'Done', `${W}/{wineId}`, 'Saved beside the hint, for 3 seconds.', (c) => wine(c, 'sheet-done')),
-  s('A wine: sheet', 'wine-sheet-wrong-type', 'Wrong type', `${W}/{wineId}`, 'Before sending; the old sheet stays.', (c) => wine(c, 'sheet-wrong-type')),
-  s('A wine: sheet', 'wine-sheet-too-large', 'Too large', `${W}/{wineId}`, 'Before sending, with its size.', (c) => wine(c, 'sheet-too-large')),
-  s('A wine: sheet', 'wine-sheet-failed', 'Failed', `${W}/{wineId}`, 'The old sheet stays, with the sentence and the reference.', (c) => wine(c, 'sheet-failed')),
-  s('A wine: sheet', 'wine-sheet-remove', 'Removing', `${W}/{wineId}`, 'The dialog.', (c) => wine(c, 'sheet-remove')),
-  s('A wine: sheet', 'wine-sheet-remove-failed', 'Removing failed', `${W}/{wineId}`, 'Under the row.', (c) => wine(c, 'sheet-remove-failed')),
-  s('A wine: sheet', 'wine-sheet-no-permission', "Without the sheet's permissions", `${W}/{wineId}`, 'The row, without Change or Remove.', (c) => wine(c, 'sheet-no-permission')),
-
   s('Shared link', 'shared-link', 'Set', '/accounts/{accountId}/settings/shared-link', 'The address, and the Cellar link.', (c) => link(c, 'set')),
   s('Shared link', 'shared-link-none', 'None yet', '/accounts/{accountId}/settings/shared-link', 'No address yet.', (c) => link(c, 'none')),
   s('Shared link', 'shared-link-changing', 'Changing a set one', '/accounts/{accountId}/settings/shared-link', 'The dialog: old links stop working.', (c) => link(c, 'changing')),
@@ -102,17 +43,6 @@ export const consoleCellarStates: DesignState[] = [
   s('Shared link', 'shared-link-read-only', 'Without account:address:claim', '/accounts/{accountId}/settings/shared-link', 'Values only.', (c) => link(c, 'read-only')),
   s('Shared link', 'shared-link-no-whatsapp', 'No WhatsApp', '/accounts/{accountId}/settings/shared-link', "The Cellar line's warning.", (c) => link(c, 'no-whatsapp')),
   s('Shared link', 'shared-link-cellar-off', 'Cellar off', '/accounts/{accountId}/settings/shared-link', 'No Cellar line.', (c) => link(c, 'cellar-off')),
-
-  s('Languages', 'languages', 'One language', L, 'Portuguese alone, as every account starts: its box ticked and disabled.', (c) => langs(c, 'one')),
-  s('Languages', 'languages-two', 'Two languages', L, 'Both ticked, and the main language.', (c) => langs(c, 'two')),
-  s('Languages', 'languages-removing', 'Removing a language', L, 'English unticked, on Save: its texts are kept, hidden.', (c) => langs(c, 'removing')),
-  s('Languages', 'languages-counting', 'Removing, counting', L, "Save's spinner while the count loads, then the dialog.", (c) => langs(c, 'counting')),
-  s('Languages', 'languages-drafted', 'Removing, wines go back', L, "The dialog, with the count's sentence.", (c) => langs(c, 'drafted')),
-  s('Languages', 'languages-saving', 'Saving', L, "Save's spinner.", (c) => langs(c, 'saving')),
-  s('Languages', 'languages-saved', 'Saved', L, 'Saved beside Save.', (c) => langs(c, 'saved')),
-  s('Languages', 'languages-failed', "Couldn't save", L, 'A 5xx: the alert, with the reference and its copy button.', (c) => langs(c, 'failed')),
-  s('Languages', 'languages-stale', 'Stale', L, 'Changed by someone else since it opened.', (c) => langs(c, 'stale')),
-  s('Languages', 'languages-read-only', 'Without account:languages:change', L, 'The languages as a value.', (c) => langs(c, 'read-only-two')),
 
   s('Import', 'new-import', 'Nothing yet', '/accounts/{accountId}/cellar/imports/new', 'The drop zone.', (c) => newImport(c, 'nothing')),
   s('Import', 'new-import-dragging', 'Dragging over', '/accounts/{accountId}/cellar/imports/new', 'The drop zone highlighted.', (c) => newImport(c, 'dragging')),
