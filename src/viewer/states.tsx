@@ -5,11 +5,13 @@ import { Shell } from '@/console/Shell'
 import type { Lang, Text } from '@/console/text'
 import { cellarStates } from './cellar'
 import { consoleCellarStates } from './console-cellar'
+import { siteStates } from './site'
+import { SignIn } from '@/console/screens/SignIn'
 
 export type Ctx = { t: Text; lang: Lang; open: boolean; phone: boolean }
 
 export type DesignState = {
-  app: 'console' | 'cellar'
+  app: 'console' | 'cellar' | 'site'
   id: string
   group: string
   label: string
@@ -34,6 +36,24 @@ const inAccount = (ctx: Ctx, props: { page: 'home' | 'details' | 'other'; crumbs
 )
 
 export const states: DesignState[] = [
+  {
+    app: 'console',
+    id: 'sign-in',
+    group: 'Sign in',
+    label: 'Ask for a link',
+    route: '/sign-in',
+    note: "Under the card, the line that signing in accepts the terms and the DPA, with the privacy policy; each opens on lume's site in a new tab. It shows in every state of the page.",
+    render: (ctx) => <SignIn t={ctx.t} lang={ctx.lang} />,
+  },
+  {
+    app: 'console',
+    id: 'shell-person-menu',
+    group: 'Shell',
+    label: 'The person menu',
+    route: '/accounts/{accountId}',
+    note: "Your language, then lume's terms, privacy policy and DPA, each opening on lume's site in a new tab, then Sign out.",
+    render: (ctx) => inAccount(ctx, { page: 'home', crumbs: [casaFerreira.name], menu: 'person' }, null),
+  },
   ...consoleCellarStates,
   {
     app: 'console',
@@ -54,4 +74,5 @@ export const states: DesignState[] = [
     render: (ctx) => inAccount(ctx, { page: 'other', crumbs: [casaFerreira.name, 'Team'] }, <ProductOff t={ctx.t} account={casaFerreira} product="Team" owner={false} />),
   },
   ...cellarStates,
+  ...siteStates,
 ]

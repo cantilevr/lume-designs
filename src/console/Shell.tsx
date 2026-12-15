@@ -1,5 +1,5 @@
 // Built from shadcn's sidebar-07 block: its page, team switcher, nav-main and nav-user, with Console's content.
-import { Check, ChevronRight, ChevronsUpDown, Home, Languages, List, LogOut, Settings, Wine } from 'lucide-react'
+import { Check, ChevronRight, ChevronsUpDown, ExternalLink, Home, Languages, List, LogOut, Settings, Wine } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -228,6 +228,15 @@ function NavUser({ t, lang, open }: { t: Text; lang: Lang; open: boolean }) {
                   <DropdownMenuItem>English{lang === 'en' && <Check className="ml-auto" />}</DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              {[t.terms, t.privacy, t.dataProcessingAgreement].map((name) => (
+                <DropdownMenuItem key={name}>
+                  <ExternalLink />
+                  {name}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>

@@ -76,7 +76,7 @@ export function SharedLink({ lang, state }: { lang: Lang; state: SharedLinkState
             <Alert className="mt-2">
               <CircleAlert />
               <AlertDescription className="flex flex-col items-start gap-2">
-                {t.noWhatsappLink}
+                {t.noWhatsappLinkEarly}
                 <Button size="sm" variant="outline">{t.addWhatsapp}</Button>
               </AlertDescription>
             </Alert>
