@@ -5,7 +5,7 @@ import { type Lang, text } from '@/console/text'
 import { cn } from '@/lib/utils'
 import { states } from './states'
 
-type App = 'console' | 'cellar'
+type App = 'console' | 'cellar' | 'site'
 type Device = 'laptop' | 'tablet' | 'phone' | 'desktop'
 const frames: Record<Device, { w: number; h: number; label: string; touch: boolean; page?: boolean }> = {
   laptop: { w: 1280, h: 800, label: 'Laptop, 1280 × 800, mouse', touch: false },
@@ -16,6 +16,7 @@ const frames: Record<Device, { w: number; h: number; label: string; touch: boole
 const apps: Record<App, { name: string; devices: Device[] }> = {
   console: { name: 'Console', devices: ['laptop', 'tablet'] },
   cellar: { name: 'lume-cellar', devices: ['phone', 'desktop'] },
+  site: { name: 'lume-site', devices: ['phone', 'desktop'] },
 }
 
 function read<T extends string>(key: string, fallback: T, allowed: T[]): T {
@@ -46,6 +47,7 @@ export function Viewer() {
   const [devices, setDevices] = useState<Record<App, Device>>(() => ({
     console: read('device.console', 'laptop', ['laptop', 'tablet']),
     cellar: read('device.cellar', 'phone', ['phone', 'desktop']),
+    site: read('device.site', 'phone', ['phone', 'desktop']),
   }))
   const device = devices[app]
   const holder = useRef<HTMLDivElement>(null)
@@ -101,6 +103,7 @@ export function Viewer() {
             <ToggleGroup type="single" variant="outline" value={app} onValueChange={(v) => v && (location.hash = firstOf(v as App))}>
               <ToggleGroupItem value="console">Console</ToggleGroupItem>
               <ToggleGroupItem value="cellar">lume-cellar</ToggleGroupItem>
+              <ToggleGroupItem value="site">lume-site</ToggleGroupItem>
             </ToggleGroup>
             <ToggleGroup type="single" variant="outline" value={lang} onValueChange={(v) => v && (setLang(v as Lang), write('lang', v))}>
               <ToggleGroupItem value="pt">Português</ToggleGroupItem>

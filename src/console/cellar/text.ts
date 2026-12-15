@@ -61,6 +61,7 @@ const pt = {
   changeAddressBody: (link: string) => `Os links já enviados com ${link} deixam de funcionar, e o endereço antigo pode ser usado por outra conta.`,
   changeAddress: 'Alterar',
   addressTaken: 'Outra conta tem este endereço. Escolha outro.',
+  noWhatsappLinkEarly: 'Os compradores podem ver os vinhos, mas não o podem contactar até adicionar o seu WhatsApp.',
   noWhatsappLink: 'Os compradores podem ver os vinhos, mas não o podem contactar nem enviar um carrinho até adicionar o seu WhatsApp.',
   // Import
   importTitle: 'Importar vinhos',
@@ -156,6 +157,7 @@ const en: typeof pt = {
   changeAddressBody: (link) => `Links already sent with ${link} stop working, and the old address can be taken by another account.`,
   changeAddress: 'Change',
   addressTaken: 'Another account has this address. Choose another.',
+  noWhatsappLinkEarly: "Buyers can browse, but can't contact you until you add your WhatsApp.",
   noWhatsappLink: "Buyers can browse, but can't contact you or send you a cart until you add your WhatsApp.",
   importTitle: 'Import wines',
   importHint: 'Your price list, catalogue or photos of the labels. We read them into draft wines for you to check.',
