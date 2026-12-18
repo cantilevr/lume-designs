@@ -4,6 +4,7 @@ import { ProductOff } from '@/console/screens/Blocked'
 import { Shell } from '@/console/Shell'
 import type { Lang, Text } from '@/console/text'
 import { cellarStates } from './cellar'
+import { consoleAgentsStates } from './console-agents'
 import { consoleCellarStates } from './console-cellar'
 import { siteStates } from './site'
 import { SignIn } from '@/console/screens/SignIn'
@@ -55,6 +56,7 @@ export const states: DesignState[] = [
     render: (ctx) => inAccount(ctx, { page: 'home', crumbs: [casaFerreira.name], menu: 'person' }, null),
   },
   ...consoleCellarStates,
+  ...consoleAgentsStates,
   {
     app: 'console',
     id: 'product-off-owner',
