@@ -20,7 +20,7 @@ import { AccountLogo } from './AccountLogo'
 import { type Account, me, productName } from './data'
 import type { Lang, Text } from './text'
 
-export type ShellPage = 'home' | 'details' | 'shared-link' | 'languages' | 'wines' | 'import' | 'other'
+export type ShellPage = 'home' | 'details' | 'shared-link' | 'languages' | 'agents' | 'wines' | 'import' | 'other'
 
 export type ShellProps = {
   t: Text
@@ -106,6 +106,11 @@ export function Shell({ t, lang, account, otherAccounts, page, crumbs, open, men
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild isActive={page === 'languages'}>
                           <a href="#languages"><span>{t.languages}</span></a>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={page === 'agents'}>
+                          <a href="#agents"><span>{t.agents}</span></a>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     </SidebarMenuSub>
