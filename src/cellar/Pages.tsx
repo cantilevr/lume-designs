@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Input } from '@/components/ui/input'
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Spinner } from '@/components/ui/spinner'
@@ -43,12 +44,14 @@ function Frame({ lang, phone, cartCount = 0, children, withSeller = true, whatsa
             <a href="#" aria-current={lang === 'en' ? 'true' : undefined} className={cn('rounded px-1.5 py-1', lang === 'en' ? 'font-semibold' : 'text-muted-foreground')}>EN</a>
           </nav>}
           {withSeller && whatsapp && (
-            <Button variant="outline" size={phone ? 'icon' : 'default'} className="relative" aria-label={t.cart}>
-              <ShoppingCart data-icon={phone ? undefined : 'inline-start'} />
-              {!phone && t.cart}
-              {cartCount > 0 && (
-                <span className="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full px-1 text-xs tabular-nums">{cartCount}</span>
-              )}
+            <Button asChild variant="outline" size={phone ? 'icon' : 'default'} className="relative">
+              <a href="#" aria-label={t.cartLink(cartCount)}>
+                <ShoppingCart data-icon={phone ? undefined : 'inline-start'} />
+                {!phone && t.cart}
+                {cartCount > 0 && (
+                  <span aria-hidden className="bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full px-1 text-xs tabular-nums">{cartCount > 99 ? '99+' : cartCount}</span>
+                )}
+              </a>
             </Button>
           )}
         </div>
@@ -63,6 +66,16 @@ function Frame({ lang, phone, cartCount = 0, children, withSeller = true, whatsa
           <p>{t.minors}</p>
         </div>
       </footer>
+    </div>
+  )
+}
+
+function QuantityStepper({ value, t, cart = false }: { value: number; t: ShopText; cart?: boolean }) {
+  return (
+    <div className="flex items-center rounded-md border">
+      <Button type={cart ? 'submit' : 'button'} variant="ghost" size="icon-sm" aria-label={t.decrease} disabled={cart && value <= 1}><Minus /></Button>
+      <Input type="number" name="quantity" min={1} max={99} defaultValue={value} aria-label={t.quantity} className="h-8 w-12 [appearance:textfield] border-0 px-0 text-center tabular-nums shadow-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+      <Button type={cart ? 'submit' : 'button'} variant="ghost" size="icon-sm" aria-label={t.increase} disabled={value >= 99}><Plus /></Button>
     </div>
   )
 }
@@ -173,7 +186,7 @@ export function WinePage({ lang, phone, state, single }: P & { state: WineState;
     [t.alcohol, percent(w.alcohol ?? 0, lang)],
   ]
   return (
-    <Frame lang={lang} phone={phone} whatsapp={whatsapp} single={single} cartCount={state === 'added' ? 6 : state === 'full' ? 64 : 0}>
+    <Frame lang={lang} phone={phone} whatsapp={whatsapp} single={single} cartCount={state === 'added' ? 6 : state === 'full' ? 124 : 0}>
       <a href="#" className="text-muted-foreground flex items-center gap-1 text-sm"><ArrowLeft className="size-4" />{t.backToCatalogue}</a>
       <div className={cn('grid', phone ? 'grid-cols-[minmax(0,1fr)] gap-5' : 'grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10')}>
         <Bottle wine={w} className={cn('rounded-lg', phone ? 'aspect-square' : 'aspect-[3/4]')} />
@@ -207,12 +220,8 @@ export function WinePage({ lang, phone, state, single }: P & { state: WineState;
                   </div>
                   {whatsapp && (
                     <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => e.preventDefault()}>
-                      <div className="flex items-center rounded-md border">
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t.decrease}><Minus /></Button>
-                        <span className="w-8 text-center text-sm tabular-nums" aria-label={t.quantity}>{state === 'added' && i === 0 ? 6 : 1}</span>
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t.increase}><Plus /></Button>
-                      </div>
-                      <Button size="sm" className={cn(phone && 'flex-1')} disabled={state === 'full'}>{t.add}</Button>
+                      <QuantityStepper value={state === 'added' && i === 0 ? 6 : 1} t={t} />
+                      <Button size="sm" className={cn(phone && 'flex-1')} disabled={state === 'full' && i !== 0}>{t.add}</Button>
                       {state === 'added' && i === 0 && <span role="status" className={cn('text-muted-foreground text-sm', phone && 'basis-full')}>{t.added}</span>}
                     </form>
                   )}
@@ -230,11 +239,11 @@ export function WinePage({ lang, phone, state, single }: P & { state: WineState;
   )
 }
 
-export type CartState = 'lines' | 'empty' | 'dropped'
+export type CartState = 'lines' | 'empty' | 'dropped' | 'all-gone'
 
 export function Cart({ lang, phone, state, single }: P & { state: CartState; single?: boolean }) {
   const t = shopText[lang]
-  const lines = state === 'empty' ? [] : [
+  const lines = state === 'empty' || state === 'all-gone' ? [] : [
     { wine: crasto, offer: crasto.offers[0], qty: 6 },
     { wine: wines[1], offer: wines[1].offers[0], qty: 2 },
     { wine: wines[3], offer: wines[3].offers[0], qty: 1 },
@@ -243,15 +252,23 @@ export function Cart({ lang, phone, state, single }: P & { state: CartState; sin
   return (
     <Frame lang={lang} phone={phone} single={single} cartCount={lines.reduce((s, l) => s + l.qty, 0)}>
       <h1 className={cn('font-semibold tracking-tight', phone ? 'text-2xl' : 'text-3xl')}>{t.cartTitle}</h1>
-      {state === 'empty' ? (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon"><ShoppingCart /></EmptyMedia>
-            <EmptyTitle>{t.cartEmptyTitle}</EmptyTitle>
-            <EmptyDescription>{t.cartEmptyBody}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent><Button>{t.seeWines}</Button></EmptyContent>
-        </Empty>
+      {lines.length === 0 ? (
+        <div className="flex flex-col gap-3">
+          {state === 'all-gone' && (
+            <Alert>
+              <CircleAlert />
+              <AlertDescription>{t.dropped}</AlertDescription>
+            </Alert>
+          )}
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyMedia variant="icon"><ShoppingCart /></EmptyMedia>
+              <EmptyTitle>{t.cartEmptyTitle}</EmptyTitle>
+              <EmptyDescription>{t.cartEmptyBody}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent><Button asChild><a href="#">{t.seeWines}</a></Button></EmptyContent>
+          </Empty>
+        </div>
       ) : (
         <div className={cn('grid', phone ? 'grid-cols-[minmax(0,1fr)] gap-5' : 'grid-cols-[minmax(0,1fr)_20rem] items-start gap-10')}>
           <div className="flex flex-col gap-3">
@@ -263,22 +280,21 @@ export function Cart({ lang, phone, state, single }: P & { state: CartState; sin
             )}
             <ul className="flex flex-col divide-y rounded-lg border">
               {lines.map((l) => (
-                <li key={l.wine.id} className="flex gap-3 p-3">
-                  <Bottle wine={l.wine} className="size-16 shrink-0 rounded-md" />
+                <li key={`${l.wine.id}:${l.offer.id}`} className="flex gap-3 p-3">
+                  <a href="#" tabIndex={-1} aria-hidden className="shrink-0"><Bottle wine={l.wine} className="size-16 rounded-md" /></a>
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-medium">{[l.wine.producer, text(l.wine.name, lang), l.wine.vintage].filter(Boolean).join(' ')}</span>
-                        <span className="text-muted-foreground text-xs">{offerName(l.offer, lang, t)} · {money(l.offer.cents, lang)}</span>
+                        <a href="#" className="truncate text-sm font-medium hover:underline">{[l.wine.producer, text(l.wine.name, lang), l.wine.vintage].filter(Boolean).join(' ')}</a>
+                        <span className="text-muted-foreground text-xs">{offerName(l.offer, lang, t)} · {t.unitPrice(l.qty, money(l.offer.cents, lang))}</span>
                       </div>
                       <span className="text-sm font-medium tabular-nums">{money(l.qty * l.offer.cents, lang)}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="flex items-center rounded-md border">
-                        <Button variant="ghost" size="icon-sm" aria-label={t.decrease}><Minus /></Button>
-                        <span className="w-8 text-center text-sm tabular-nums">{l.qty}</span>
-                        <Button variant="ghost" size="icon-sm" aria-label={t.increase}><Plus /></Button>
-                      </div>
+                      <form className="flex items-center gap-2" onSubmit={(e) => e.preventDefault()}>
+                        <QuantityStepper value={l.qty} t={t} cart />
+                        <noscript><Button type="submit" variant="outline" size="sm">{t.update}</Button></noscript>
+                      </form>
                       <Button variant="ghost" size="sm"><Trash2 data-icon="inline-start" />{t.remove}</Button>
                     </div>
                   </div>
