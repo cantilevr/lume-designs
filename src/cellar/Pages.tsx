@@ -73,9 +73,9 @@ function Frame({ lang, phone, cartCount = 0, children, withSeller = true, whatsa
 function QuantityStepper({ value, t, cart = false }: { value: number; t: ShopText; cart?: boolean }) {
   return (
     <div className="flex items-center rounded-md border">
-      <Button type={cart ? 'submit' : 'button'} variant="ghost" size="icon-sm" aria-label={t.decrease} disabled={cart && value <= 1}><Minus /></Button>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={t.decrease} disabled={cart && value <= 1}><Minus /></Button>
       <Input type="number" name="quantity" min={1} max={99} defaultValue={value} aria-label={t.quantity} className="h-8 w-12 [appearance:textfield] border-0 px-0 text-center tabular-nums shadow-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-      <Button type={cart ? 'submit' : 'button'} variant="ghost" size="icon-sm" aria-label={t.increase} disabled={value >= 99}><Plus /></Button>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label={t.increase} disabled={value >= 99}><Plus /></Button>
     </div>
   )
 }
@@ -293,7 +293,6 @@ export function Cart({ lang, phone, state, single }: P & { state: CartState; sin
                     <div className="flex items-center gap-2">
                       <form className="flex items-center gap-2" onSubmit={(e) => e.preventDefault()}>
                         <QuantityStepper value={l.qty} t={t} cart />
-                        <noscript><Button type="submit" variant="outline" size="sm">{t.update}</Button></noscript>
                       </form>
                       <Button variant="ghost" size="sm"><Trash2 data-icon="inline-start" />{t.remove}</Button>
                     </div>
