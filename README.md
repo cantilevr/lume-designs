@@ -10,6 +10,7 @@ review the designs.
 | `src/cellar/` | lume-cellar's pages and their text, on Console's fake wines |
 | `src/viewer/` | The page that shows each page in each state, language and size |
 | `src/components/ui/` | shadcn/ui's components, as shadcn adds them |
+| `brand/` | Canja's logo, icon, brand rules and design canvas; kept, not throwaway |
 
 `pnpm dev` runs it; `pnpm page` builds `dist/page.html`, the page published for review.
 
